@@ -2,6 +2,7 @@ import os
 import shutil
 import random
 from typing import Tuple
+import json
 
 class Util():
 
@@ -18,9 +19,17 @@ class Util():
             except Exception as e:
                 print('Failed to delete %s. Reason: %s' % (file_path, e))
 
+    @staticmethod
     def get_random_value_in_range(range:Tuple[int,int]):
         return random.randint(range[0], range[1])
     
+    @staticmethod
     def get_random_value_from_list(list:list[int]):
         ind = random.randint(0, len(list)-1)
         return list[ind]
+    
+    @staticmethod
+    def load_json_into_dict(json_filepath):
+        with open(json_filepath) as file:
+            data = json.load(file)
+        return data

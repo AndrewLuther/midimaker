@@ -65,8 +65,6 @@ class TimingMeasure(BaseModel):
     medium_beat_velocity: Tuple[int, int]
     weak_beat_velocity: Tuple[int, int]
 
-
-
 class Config(BaseModel):
     num_notes: Tuple[int, int]
     note_length_precision: int

@@ -14,9 +14,9 @@ import soundfile as sf
 from misc.directories import Directories
 from misc.util import Util
 
-from gen.midi_generator import Midi_Generator
+from gen.midi_generator import MidiGenerator
 
-class MidiMaker():
+class DatasetGenerator():
     def __init__(self):
         self.metadata = []
         self.params = self._get_params()
@@ -25,7 +25,7 @@ class MidiMaker():
         self.percent_test = self.params["percent_test"]
         self.percent_val = self.params["percent_val"]
         self.use_deliberate_params = self.params["deliberate_params"] == "True"
-        self.midi_gen = Midi_Generator(self.use_deliberate_params)
+        self.midi_gen = MidiGenerator(self.use_deliberate_params)
 
     def create_dataset(self, output_path, random_seed=None, create_audio=False, soundfont=Directories.DEFAULT_SOUNDFONT):
         # clear out the dataset folder if it already exists

@@ -13,11 +13,10 @@ from gen.config_parse import load_config
 from gen.song import Song
 from gen.config_parse import PitchMode, TimingMode
 
-class Midi_Generator():
-    def __init__(self, use_deliberate_params):
+class MidiGenerator():
+    def __init__(self, use_deliberate_params:bool, config_path:str=Directories.CONFIG_FILE):
         self.use_deliberate_params = use_deliberate_params
-
-        self.config = load_config(str(Directories.CONFIG_FILE))
+        self.config = load_config(str(config_path))
 
     def create_midi_file(self, output_path, file_index):
         # ref: https://github.com/craffel/pretty-midi

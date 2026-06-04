@@ -15,4 +15,14 @@ class Directories():
     HARMONY_SETTINGS = os.path.join(SETTINGS, "harmonies.json")
     CONFIG_FILE = os.path.join(SETTINGS, "config.yaml")
 
-    DATASET_OUTPUT = os.path.join(DATA, "output")
+    DATA_OUTPUT = os.path.join(DATA, "output")
+    DATASET_OUTPUT = os.path.join(DATA_OUTPUT, "gen_dataset")
+
+
+    # Ruleset Creation
+
+    RULESET_SETTINGS = os.path.join(SETTINGS, "ruleset")
+    RULESET_PARAMS = os.path.join(RULESET_SETTINGS, "ruleset.json")
+    RULESET_CONFIGS = os.path.join(RULESET_SETTINGS, "configs")
+
+    RULESET_OUTPUT = os.path.join(DATA_OUTPUT, "ruleset_dataset")
