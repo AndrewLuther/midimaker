@@ -1,0 +1,18 @@
+import os
+from datetime import datetime
+
+class Directories():
+    BASE = os.path.dirname(os.path.abspath(os.path.join(__file__, "..")))
+
+    DATA = os.path.join(BASE, "data")
+
+    SOUNDFONTS = os.path.join(DATA, "soundfonts")
+    DEFAULT_SOUNDFONT = os.path.join(SOUNDFONTS, "000_Grand_Piano-1.sf2")
+
+    SETTINGS = os.path.join(DATA, "settings")
+    DATASET_PARAMS = os.path.join(SETTINGS, "dataset_parameters.json")
+    DELIBERATE_PARAMS = os.path.join(SETTINGS, "deliberate_params.json")
+    HARMONY_SETTINGS = os.path.join(SETTINGS, "harmonies.json")
+    CONFIG_FILE = os.path.join(SETTINGS, "config.yaml")
+
+    DATASET_OUTPUT = os.path.join(DATA, "output")

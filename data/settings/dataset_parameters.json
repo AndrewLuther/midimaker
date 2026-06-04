@@ -1,0 +1,17 @@
+{
+    "description": "20 sample dataset with deliberate note density parameters",
+    "num_samples": 20,
+    "deliberate_params": "True",
+    "metadata_columns": {
+        "canonical_composer": "True",
+        "canonical_title": "True",
+        "split": "True",
+        "year": "True",
+        "midi_filename": "True",
+        "audio_filename": "True",
+        "duration": "True",
+        "song_params": "True"
+    },
+    "percent_test": 0.1,
+    "percent_val": 0.1
+}
