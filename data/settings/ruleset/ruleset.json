@@ -1,3 +1,27 @@
 {
-    "songs_per_subset": 10
+    "songs_per_subset": 10,
+    "structure_subsets": [
+
+        {
+            "id": "atonal_non-quantized",
+            "short_id": "a_nq"
+        }, 
+        {
+            "id": "tonal_quantized",
+            "short_id": "t_q"
+        },
+        {
+            "id": "atonal_quantized",
+            "short_id": "a_q"
+        }
+        
+    ],
+
+    "param_subsets": [
+        {
+            "id": "note_density",
+            "short_id": "nd"
+        }
+    ]
+
 }

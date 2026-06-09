@@ -9,16 +9,17 @@ import json
 import os
 
 from misc.directories import Directories
+from misc.util import Util
 from gen.config_parse import load_config
 from gen.song import Song
 from gen.config_parse import PitchMode, TimingMode
 
 class MidiGenerator():
-    def __init__(self, use_deliberate_params:bool, config_path:str=Directories.CONFIG_FILE):
-        self.use_deliberate_params = use_deliberate_params
+    def __init__(self, config_path:str=Directories.CONFIG_FILE, delib_params_path:str=Directories.DELIBERATE_PARAMS):
+        self.delib_params = Util.load_json_into_dict(delib_params_path)
         self.config = load_config(str(config_path))
 
-    def create_midi_file(self, output_path, file_index):
+    def create_midi_file(self, output_path, file_index, total_files):
         # ref: https://github.com/craffel/pretty-midi
         midi_file = pretty_midi.PrettyMIDI()
 
@@ -27,15 +28,9 @@ class MidiGenerator():
         piano_program = pretty_midi.instrument_name_to_program('Acoustic Grand Piano')
         piano_inst = pretty_midi.Instrument(piano_program)
 
-        # load the config for deliberate parameters if relevant (these allow for locking/cycling of specific generation parameters)
-        if self.use_deliberate_params:
-            with open(Directories.DELIBERATE_PARAMS) as file:
-                deliberate_params = json.load(file)
-        else:
-            deliberate_params = {}
 
         # Generate a new song using the config
-        song = Song(self.config, deliberate_params, file_index)
+        song = Song(self.config, self.delib_params, file_index, total_files)
 
         # Add each note in the song to the piano instrument
         for note in song.notes:

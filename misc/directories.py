@@ -24,5 +24,8 @@ class Directories():
     RULESET_SETTINGS = os.path.join(SETTINGS, "ruleset")
     RULESET_PARAMS = os.path.join(RULESET_SETTINGS, "ruleset.json")
     RULESET_CONFIGS = os.path.join(RULESET_SETTINGS, "configs")
+    RULESET_DELIB_PARAMS = os.path.join(RULESET_SETTINGS, "deliberate_params")
 
     RULESET_OUTPUT = os.path.join(DATA_OUTPUT, "ruleset_dataset")
+    RULESET_MIDI_OUTPUT = os.path.join(RULESET_OUTPUT, "midi")
+    RULESET_AUDIO_OUTPUT = os.path.join(RULESET_OUTPUT, "audio")

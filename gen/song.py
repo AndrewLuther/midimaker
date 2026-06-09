@@ -7,9 +7,10 @@ from misc.util import Util
 from misc.directories import Directories
 
 class Song():
-    def __init__(self, config, deliberate_params:dict, song_index):
+    def __init__(self, config, deliberate_params:dict, song_index:int, total_files:int):
         self.config = config
         self.song_index = song_index
+        self.total_files = total_files
         self.deliberate_params:dict = deliberate_params
         self.notes:list[Note] = []
 
@@ -29,8 +30,13 @@ class Song():
                 return locked_params[param_name]
             elif param_name in explore_params.keys():
                 explore_vals = explore_params[param_name]
-                list_index = self.song_index % len(explore_vals)
-                return explore_vals[list_index]
+                if self.total_files == 1: incr = 0
+                else: incr = (explore_vals[1] - explore_vals[0]) / (self.total_files - 1)
+                return round(explore_vals[0] + (self.song_index*incr))
+                
+                # explore_vals = explore_params[param_name]
+                # list_index = self.song_index % len(explore_vals)
+                # return explore_vals[list_index]
             
         if len(param) > 2: return Util.get_random_value_from_list(param)
         else: return Util.get_random_value_in_range(param)

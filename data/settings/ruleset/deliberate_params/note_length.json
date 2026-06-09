@@ -1,0 +1,12 @@
+{
+    "locked_params" : {
+        "timing_config.file_length": 30.0,
+        "timing_config.beats_per_measure": 4,
+        "config.num_notes": 200,
+        "timing_config.num_measures": 32
+    },
+
+    "explore_params" : {
+        "config.note_length": []
+    }
+}
