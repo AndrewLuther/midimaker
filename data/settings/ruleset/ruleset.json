@@ -1,5 +1,5 @@
 {
-    "songs_per_subset": 10,
+    "songs_per_subset": 20,
     "structure_subsets": [
 
         {
@@ -21,6 +21,10 @@
         {
             "id": "note_density",
             "short_id": "nd"
+        },
+        {
+            "id": "note_length",
+            "short_id": "nl"
         }
     ]
 

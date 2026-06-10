@@ -49,20 +49,30 @@ class Song():
             if param_name in locked_params.keys():
                 return locked_params[param_name]
             elif param_name in explore_params.keys():
-                expore_vals = explore_params[param_name]
-                range_min = 0
-                range_max = 0
+                explore_vals = explore_params[param_name]
+                if self.total_files == 0: incr = 0
+                else: incr = (explore_vals[1] - explore_vals[0]) / ((self.total_files) - 1)
+                
+                if self.song_index % 2 == 0:
+                    range_min = explore_vals[0] + incr*self.song_index
+                    range_max = explore_vals[1]
+                else:
+                    range_min = explore_vals[0] 
+                    range_max = explore_vals[1] - incr*self.song_index
+
+                if range_max < explore_vals[0]: range_max = explore_vals[0]
+                if range_min > explore_vals[1]: range_min = explore_vals[1]
                 return [range_min, range_max]
             
-        if len(param) > 2: return Util.get_random_value_from_list(param)
-        else: return Util.get_random_value_in_range(param)
+        return param
 
 
     def _set_song_specific_parmeters(self):
 
         self.file_length = self._determine_song_specific_parameter_value(self.timing_config.file_length, "timing_config.file_length")
         self.num_notes = self._determine_song_specific_parameter_value(self.config.num_notes, "config.num_notes")
-        self.note_duration = self._determine_song_specific_range_parameter_value(self.config.note_duration, "config.note_duration")
+        self.note_duration_range = self._determine_song_specific_range_parameter_value(self.config.note_duration, "config.note_duration")
+        print(self.note_duration_range)
 
         # Timing song specific parameters
         if self.config.timing_mode == TimingMode.QUANTIZE:
@@ -248,7 +258,8 @@ class Note():
         config = self.song.get_config()
 
         # Choose random duration from duration range rounded to a precision
-        self.duration = round(random.uniform(config.note_duration[0], config.note_duration[1]), config.note_length_precision)
+        
+        self.duration = round(random.uniform(self.song.note_duration_range[0], self.song.note_duration_range[1]), config.note_length_precision)
 
         velocity_multiplier = 1
 
