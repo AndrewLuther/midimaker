@@ -41,11 +41,28 @@ class Song():
         if len(param) > 2: return Util.get_random_value_from_list(param)
         else: return Util.get_random_value_in_range(param)
 
+    def _determine_song_specific_range_parameter_value(self, param, param_name):
+        locked_params = self.deliberate_params.get("locked_params")
+        explore_params = self.deliberate_params.get("explore_params")
+
+        if locked_params is not None and explore_params is not None:
+            if param_name in locked_params.keys():
+                return locked_params[param_name]
+            elif param_name in explore_params.keys():
+                expore_vals = explore_params[param_name]
+                range_min = 0
+                range_max = 0
+                return [range_min, range_max]
+            
+        if len(param) > 2: return Util.get_random_value_from_list(param)
+        else: return Util.get_random_value_in_range(param)
+
 
     def _set_song_specific_parmeters(self):
 
         self.file_length = self._determine_song_specific_parameter_value(self.timing_config.file_length, "timing_config.file_length")
         self.num_notes = self._determine_song_specific_parameter_value(self.config.num_notes, "config.num_notes")
+        self.note_duration = self._determine_song_specific_range_parameter_value(self.config.note_duration, "config.note_duration")
 
         # Timing song specific parameters
         if self.config.timing_mode == TimingMode.QUANTIZE:
