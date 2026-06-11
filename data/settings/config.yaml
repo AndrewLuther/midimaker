@@ -2,9 +2,9 @@
 num_notes: [100, 300] # the number of notes that the system will ATTEMPT to create (may not create all notes if there isn't room based on pitch/timing settings)
 note_length_precision: 1 # number of decimal places following not length
 
-note_duration: [0.5, 2.0]
+note_duration: [2.0, 2.0]
 
-pitch_mode: random # random, subset, melody_harmony
+pitch_mode: subset # random, subset, melody_harmony
 timing_mode: random # random, quantize, measure
 
 velocity:
@@ -17,7 +17,7 @@ pitch_random:
   pitch_range: [21, 108]
 
 pitch_subset:
-  note_subset: [0, 4, 7, 11]
+  note_subset: [0, 4, 7]
   randomize_key: true
 
 pitch_melody_harmony:

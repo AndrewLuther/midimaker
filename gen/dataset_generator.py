@@ -24,8 +24,7 @@ class DatasetGenerator():
         self.metadata_cols = self._get_metadata_columns()
         self.percent_test = self.params["percent_test"]
         self.percent_val = self.params["percent_val"]
-        self.use_deliberate_params = self.params["deliberate_params"] == "True"
-        self.midi_gen = MidiGenerator(self.use_deliberate_params)
+        self.midi_gen = MidiGenerator()
 
     def create_dataset(self, output_path, random_seed=None, create_audio=False, soundfont=Directories.DEFAULT_SOUNDFONT):
         # clear out the dataset folder if it already exists
@@ -49,7 +48,7 @@ class DatasetGenerator():
                 os.makedirs(filepath)
 
             midi_filepath = os.path.join(filepath, filename)
-            file_info = self.midi_gen.create_midi_file(midi_filepath, i)
+            file_info = self.midi_gen.create_midi_file(midi_filepath, i, self.num_samples)
 
             # once we have first midi file, take the song params and populate them in metadata columns
             if i == 0:

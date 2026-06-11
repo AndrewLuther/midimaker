@@ -1,12 +1,15 @@
 import random
 from typing import Tuple
 import json
+import warnings
 
 from gen.config_parse import PitchMode, TimingMode
 from misc.util import Util
 from misc.directories import Directories
 
+
 class Song():
+    TIMING_BUFFER = 0.5
     def __init__(self, config, deliberate_params:dict, song_index:int, total_files:int):
         self.config = config
         self.song_index = song_index
@@ -51,14 +54,14 @@ class Song():
             elif param_name in explore_params.keys():
                 explore_vals = explore_params[param_name]
                 if self.total_files == 0: incr = 0
-                else: incr = (explore_vals[1] - explore_vals[0]) / ((self.total_files) - 1)
+                else: incr =  2 * (explore_vals[1] - explore_vals[0]) / ((self.total_files) - 2) # 2 files for the initial range
                 
                 if self.song_index % 2 == 0:
-                    range_min = explore_vals[0] + incr*self.song_index
+                    range_min = explore_vals[0] + self.song_index//2*incr
                     range_max = explore_vals[1]
                 else:
                     range_min = explore_vals[0] 
-                    range_max = explore_vals[1] - incr*self.song_index
+                    range_max = explore_vals[1] - self.song_index//2*incr
 
                 if range_max < explore_vals[0]: range_max = explore_vals[0]
                 if range_min > explore_vals[1]: range_min = explore_vals[1]
@@ -83,6 +86,10 @@ class Song():
             
         # Tracking to ensure it doesn't generate the same pitches on the same beats
         self.pitch_beats = {}
+
+        # Tracking for random timing to ensure notes don't overlap with each other, has timing ranges availible for each pitch to be placed in
+        # which can be randomly selected from
+        self.pitch_timings = {}
         
         # Pitch song specific parameters
         if self.config.pitch_mode == PitchMode.SUBSET or self.config.pitch_mode == PitchMode.MELODY_HARMONY:
@@ -161,8 +168,8 @@ class Song():
             if note.velocity and note.start and note.end and note.pitch:
                 #print(f"Note Created! Attempts: {attempt_number} | Pitch: {note.pitch} | Beat: {note.beat} | Start: {note.start} | End: {note.end}")
                 self.notes.append(note)
-            #else:
-                #print(f"Couldn't Create Note! Attempted Pitch: {note.pitch} | Beat: {note.beat}")
+            else:
+                print(f"Couldn't Create Note! Attempted Pitch: {note.pitch} | Beat: {note.beat}")
 
     # simple getter to access config from other classes
     def get_config(self):
@@ -248,11 +255,39 @@ class Note():
             random_beat = random.choice(beats)
             return random_beat
         
+    def _get_random_valid_onset(self, precision:int):
+        timings = self.song.pitch_timings.setdefault(self.pitch, [(self.song.TIMING_BUFFER, self.song.file_length - self.song.TIMING_BUFFER)])
+        # possible timings are the ones that have room for this note give its duration
+        possible_timings = [timing for timing in timings if ((timing[1] - timing[0]) >= self.duration)]
+        if len(possible_timings) == 0:
+            return None
+        else:
+            timing = random.choice(possible_timings)
+            onset = round(random.uniform(timing[0], timing[1]-self.duration), precision)
+            return onset
+
+        
     def _update_pitch_beats(self, start_beat, num_beats, timing_buffer):
         end_beat = self._find_end_beat(start_beat, num_beats, timing_buffer)
         for beat in range(start_beat, end_beat+1):
             self.song.pitch_beats[self.pitch].append(beat)
 
+    def _update_pitch_timings(self):
+        timings = self.song.pitch_timings.setdefault(self.pitch, [(self.song.TIMING_BUFFER, self.song.file_length - self.song.TIMING_BUFFER)])
+
+        removed_timing = None
+        for timing in timings[:]:
+            if self.start > timing[0] and self.start < timing[1]:
+                timings.remove(timing)
+                removed_timing = timing
+
+        if removed_timing == None:
+            warnings.warn("Attempted to add note at an invalid onset timing", stacklevel=2)
+            return
+        
+        buffer = 0.05
+        timings.append((removed_timing[0], self.start-buffer))
+        timings.append((self.end+buffer, removed_timing[1]))
 
     def _create_note(self):
         config = self.song.get_config()
@@ -304,7 +339,11 @@ class Note():
         # Decide where the note goes
         match config.timing_mode:
             case TimingMode.RANDOM:
-                self.start = round(random.uniform(timing_buffer, self.song.file_length-self.duration-timing_buffer), config.note_length_precision)
+                self.start = self._get_random_valid_onset(config.note_length_precision)
+                if self.start == None: return
+                #self.start = round(random.uniform(timing_buffer, self.song.file_length-self.duration-timing_buffer), config.note_length_precision)
+                self.end = self.start + self.duration
+                self._update_pitch_timings()
             case TimingMode.QUANTIZE:
                 beat = self._get_beat(config, self.song.num_beats)
                 if beat == None: return
