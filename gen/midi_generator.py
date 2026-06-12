@@ -46,7 +46,7 @@ class MidiGenerator():
         midi_file.write(str(output_path))
 
         # return information about the midi file
-        if song.config.timing_mode == TimingMode.QUANTIZE and song.config.pitch_mode == PitchMode.MELODY_HARMONY:
+        if song.config.timing_mode == TimingMode.MEASURE and song.config.pitch_mode == PitchMode.MELODY_HARMONY:
             file_info = {
                 "number_of_notes": len(song.notes),
                 "file_length": song.file_length,

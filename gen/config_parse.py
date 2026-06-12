@@ -10,7 +10,6 @@ class PitchMode(Enum):
 
 class TimingMode(Enum):
     RANDOM = "random"
-    QUANTIZE = "quantize"
     MEASURE = "measure"
 
 ## Velocity Settings ##
@@ -27,6 +26,7 @@ class PitchRandom(BaseModel):
 
 class PitchSubset(BaseModel):
     note_subset: list[int]
+    pitch_range: Tuple[int,int]
     randomize_key: bool
 
 class PitchMelodyHarmony(BaseModel):
@@ -48,12 +48,6 @@ class PitchMelodyHarmony(BaseModel):
 
 class TimingRandom(BaseModel):
     file_length: Tuple[float, float]
-
-class TimingQuantize(BaseModel):
-    file_length: Tuple[float, float]
-    num_beats: Tuple[int, int]
-    jitter: bool
-    jitter_amount: Tuple[float, float]
 
 class TimingMeasure(BaseModel):
     file_length: Tuple[float, float]
@@ -81,7 +75,6 @@ class Config(BaseModel):
     pitch_melody_harmony: PitchMelodyHarmony
 
     timing_random: TimingRandom
-    timing_quantize: TimingQuantize
     timing_measure: TimingMeasure
 
     # return a certain pitch config depending on what pitch_mode is selected
@@ -98,8 +91,6 @@ class Config(BaseModel):
         match self.timing_mode:
             case TimingMode.RANDOM:
                 return self.timing_random
-            case TimingMode.QUANTIZE:
-                return self.timing_quantize
             case TimingMode.MEASURE:
                 return self.timing_measure
 
