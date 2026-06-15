@@ -184,7 +184,7 @@ class Note():
         self.pitch = None
 
         self.beat = None
-        self.harmonic_measure_number = None # this gets set during pitch creation if the harmonies change with the measures
+        self.is_melody_note = False # This is used for melody/harmony generation only
 
         self._create_note()
 
@@ -200,57 +200,6 @@ class Note():
             raise Exception("The pitch subsets you specified did not yield any valid set of pitches. Adjust pitch-related parameters and try again.")
 
         return pitches
-
-    def _get_beat(self, config, num_beats):
-        beat_range = self._get_beat_range(num_beats)
-
-        # if not in this pitchmode, just random beat in range
-        if config.pitch_mode != PitchMode.MELODY_HARMONY:
-            return self._get_random_unoccupied_beat(beat_range)
-            
-        # otherwise, if this is a melody pitch, only return an unoccupied beat
-        is_melody_pitch = self.note_number / self.song.num_notes < self.song.pitch_config.percent_melody
-
-        if is_melody_pitch:
-            excluded_beats = self.song.occupied_melody_beats
-
-            beats = []
-            for beat in range(beat_range[0], beat_range[1]):
-                if beat not in excluded_beats:
-                    beats.append(beat)
-
-            beat = self._get_unoccupied_beat_from_list(beats)
-            if beat == None: return beat
-            self.song.occupied_melody_beats.append(beat)
-            return beat
-        
-        else:
-            return self._get_random_unoccupied_beat(beat_range) 
-        
-    # return list of range of beats to consider
-    def _get_beat_range(self, num_beats) -> Tuple:
-        if self.harmonic_measure_number != None:
-            first_beat = ((self.harmonic_measure_number-1)*self.song.beats_per_measure) + 1
-            last_beat = first_beat + (self.song.beats_per_measure - 1)
-            return (first_beat, last_beat+1)
-        else:
-            return (1, num_beats+1)
-
-    # get a random beat that is not already occupied with this specific pitch
-    def _get_random_unoccupied_beat(self, beat_range):
-        beats = [beat for beat in range(beat_range[0], beat_range[1])]
-        return self._get_unoccupied_beat_from_list(beats)
-    
-    def _get_unoccupied_beat_from_list(self, beats:list):
-        # if the pitch hasn't been generated yet, set the value in the dictionary to an empty list
-        occupied_beats = self.song.pitch_beats.setdefault(self.pitch, [])
-        for beat in occupied_beats:
-            if beat in beats: beats.remove(beat)
-        if len(beats) == 0:
-            return None
-        else:
-            random_beat = random.choice(beats)
-            return random_beat
         
     # get a random valid combination of pitch and onset out of the options left availible    
     def _get_random_valid_onset_and_pitch(self, possible_pitches:list[int]):
@@ -274,43 +223,101 @@ class Note():
             return onset, pitch
         
     def _get_random_valid_beat_and_pitch(self, possible_pitches:list[int], pitch_mode):
-        possible_beats = []
-        for pitch in possible_pitches:
-            unoccupied_beats = self.song.pitch_beats.setdefault(pitch, self._get_valid_beats_for_pitch(pitch, pitch_mode))
-            for unoccupied_beat in unoccupied_beats:
-                possible_beats.append({
-                    "beat": unoccupied_beat,
-                    "pitch": pitch
-                })
+        possible_beats_ranges = []
 
-        if len(possible_beats) == 0:
+        beats_needed = self._get_num_beats_from_duration(self.duration)
+
+        for pitch in possible_pitches:
+            unoccupied_beat_ranges = self.song.pitch_beats.setdefault(pitch, self._get_valid_beats_for_pitch(pitch, pitch_mode))
+            for unoccupied_beat_range in unoccupied_beat_ranges:
+                if (unoccupied_beat_range[1] - unoccupied_beat_range[0]) + 1 >= beats_needed:
+                    possible_beats_ranges.append({
+                        "min_beat": unoccupied_beat_range[0],
+                        "max_beat": unoccupied_beat_range[1] - (beats_needed - 1),
+                        "pitch": pitch
+                    })
+
+        if len(possible_beats_ranges) == 0:
+            warnings.warn("There were no valid beat ranges to place a note.", stacklevel=2)
             return None, None
         else:
-            unoccupied_beat = random.choice(possible_beats)
-            return unoccupied_beat["beat"], unoccupied_beat["pitch"]
+            unoccupied_beat_range = random.choice(possible_beats_ranges)
+            beat = random.randint(unoccupied_beat_range["min_beat"], unoccupied_beat_range["max_beat"])
+            pitch = unoccupied_beat_range["pitch"]
+            return beat, pitch
 
     def _get_valid_beats_for_pitch(self, pitch, pitch_mode):
         if pitch_mode == PitchMode.MELODY_HARMONY:
-            for measure in range(0, self.song.num_measures-1): # TODO don't think this should have a -1
-                self.song.harmonic_structure[measure]["harmony"]
-                pass
+            beat_ranges = []
+            # for each measure, find if this pitch is in the harmonic structure
+            for measure in range(0, self.song.num_measures):
+                if self.is_melody_note: pitch_classes = self.song.harmonic_structure[measure]["melody"]
+                else: pitch_classes = self.song.harmonic_structure[measure]["harmony"]
+                # if so, add the measure's beat range to the list of beat ranges for this pitch
+                if (pitch % 12) in pitch_classes: 
+                    beat_first = measure*self.song.beats_per_measure + 1
+                    beat_last = (measure+1)*self.song.beats_per_measure
+                    beat_ranges.append((beat_first, beat_last))
+
+            # merge ranges for pitches which are allowed in consecutive measures
+            merged_beat_ranges = []
+            if len(beat_ranges) != 0:
+                last_beat_range = None
+                new_range_first = None
+                for beat_range in beat_ranges:
+                    if last_beat_range != None:
+                        if beat_range[0] != last_beat_range[1] + 1:
+                            merged_beat_ranges.append((new_range_first, last_beat_range[1]))
+                            new_range_first = beat_range[0]
+                    else:
+                        new_range_first = beat_range[0]
+                    last_beat_range = beat_range
+                merged_beat_ranges.append((new_range_first, beat_ranges[-1][1]))
+            return merged_beat_ranges
         else:
             num_beats = self.song.beats_per_measure * self.song.num_measures
-            return [beat+1 for beat in range(num_beats)]
+            return [(1, num_beats)]
                 
         
-    def _update_pitch_beats(self, start_beat, num_beats):
-        end_beat = self._find_end_beat(start_beat, num_beats)
-        for beat in range(start_beat, end_beat+1):
-            if beat not in self.song.pitch_beats[self.pitch]:
-                # TODO handle edge case where note duration puts its ending past last possible beat
-                warnings.warn("Attempted to add note at an invalid beat", stacklevel=2)
-                return
-            else:
-                self.song.pitch_beats[self.pitch].remove(beat)
+    def _update_pitch_beats(self):
+        beat_ranges = self.song.pitch_beats.get(self.pitch)
+
+        removed_range = None
+        for beat_range in beat_ranges[:]:
+            if self.beat >= beat_range[0] and self.beat <= beat_range[1]:
+                beat_ranges.remove(beat_range)
+                removed_range = beat_range
+        
+        if removed_range == None:
+            warnings.warn("Attempted to add note at an invalid beat.", stacklevel=2)
+            return
+        
+        end_beat = int(self.beat + (self._get_num_beats_from_duration(self.duration) - 1))
+
+        if self.beat > removed_range[0]:
+            beat_ranges.append((removed_range[0], self.beat - 1))
+
+        if end_beat < removed_range[1]:
+            beat_ranges.append((end_beat + 1, removed_range[1]))
+
+        # for melody pitches, if we want one at a time remove the beat from any relevant pitches
+        if self.is_melody_note and not self.song.pitch_config.chords_in_melody:
+            for possible_melody_pitch in range(self.song.melody_range[0], self.song.melody_range[1] + 1):
+                melody_beat_ranges = self.song.pitch_beats.get(possible_melody_pitch)
+                mel_removed_range = None
+                for mel_beat_range in melody_beat_ranges[:]:
+                    if self.beat >= mel_beat_range[0] and self.beat <= mel_beat_range[1]:
+                        melody_beat_ranges.remove(mel_beat_range)
+                        mel_removed_range = mel_beat_range
+                if mel_removed_range != None:
+                    if self.beat > mel_removed_range[0]:
+                        melody_beat_ranges.append((mel_removed_range[0], self.beat - 1))
+                    if self.beat < mel_removed_range[1]:
+                        melody_beat_ranges.append((self.beat + 1, mel_removed_range[1]))
+
 
     def _update_pitch_timings(self):
-        timings = self.song.pitch_timings.setdefault(self.pitch, [(self.song.TIMING_BUFFER, self.song.file_length - self.song.TIMING_BUFFER)])
+        timings = self.song.pitch_timings.get(self.pitch)
 
         removed_timing = None
         for timing in timings[:]:
@@ -319,12 +326,20 @@ class Note():
                 removed_timing = timing
 
         if removed_timing == None:
-            warnings.warn("Attempted to add note at an invalid onset timing", stacklevel=2)
+            warnings.warn("Attempted to add note at an invalid onset timing.", stacklevel=2)
             return
         
         buffer = 0.05
-        timings.append((removed_timing[0], self.start-buffer))
-        timings.append((self.end+buffer, removed_timing[1]))
+
+        # TODO maybe should handle scenario where randomly get a start/end at the exact start/end of range? 
+        # Does that matter? Would potentially need some weird handling for buffer time, but could just make is so
+        # There's no buffer in this rare edge case
+
+        if self.start-buffer > removed_timing[0]:
+            timings.append((removed_timing[0], self.start-buffer))
+
+        if self.end+buffer < removed_timing[1]:
+            timings.append((self.end+buffer, removed_timing[1]))
 
     def _create_note(self):
         config = self.song.get_config()
@@ -344,44 +359,57 @@ class Note():
             case PitchMode.SUBSET:
                 possible_pitches = self._get_pitches_in_range(self.song.pitch_config.note_subset, self.song.pitch_config.pitch_range)
             case PitchMode.MELODY_HARMONY:
-                if self.note_number / self.song.num_notes < self.song.pitch_config.percent_melody:
+                if (self.note_number / self.song.num_notes) < self.song.pitch_config.percent_melody:
                     # create a melody note
-                    if self.song.pitch_config.change_harmonies:
-                        # need to decide on a measure number now to decide which pitches are possible
-                        self.harmonic_measure_number = random.randint(1, self.song.num_measures)
-                        possible_pitches = self._get_pitches_in_range(self.song.harmonic_structure[self.harmonic_measure_number-1]["melody"], self.song.melody_range)
-                    else:
-                        possible_pitches = self._get_pitches_in_range(self.song.pitch_config.melody_note_subset, self.song.melody_range)
-                    self.pitch = random.choice(possible_pitches)
-                    self.possible_pitches = possible_pitches # save the possible pitches that were chosen from
+                    possible_pitches = [pitch for pitch in range(self.song.melody_range[0], self.song.melody_range[1] + 1)]
                     velocity_multiplier *= config.velocity.melody_velocity_multiplier
+                    self.is_melody_note = True
                 else:
                     # create a harmony note
-                    if self.song.pitch_config.change_harmonies:
-                        # need to decide on a measure number now to decide which pitches are possible
-                        self.harmonic_measure_number = random.randint(1, self.song.num_measures)
-                        possible_pitches = self._get_pitches_in_range(self.song.harmonic_structure[self.harmonic_measure_number-1]["harmony"], self.song.harmony_range)
-                    else:
-                        possible_pitches = self._get_pitches_in_range(self.song.pitch_config.harmony_note_subset, self.song.harmony_range)
-                    self.pitch = random.choice(possible_pitches)
-                    self.possible_pitches = possible_pitches # save the possible pitches that were chosen from
+                    possible_pitches = [pitch for pitch in range(self.song.harmony_range[0], self.song.harmony_range[1] + 1)]
                     velocity_multiplier *= config.velocity.harmony_velocity_multiplier
+                    self.is_melody_note = False
+
+                # if self.note_number / self.song.num_notes < self.song.pitch_config.percent_melody:
+                #     # create a melody note
+                #     if self.song.pitch_config.change_harmonies:
+                #         # need to decide on a measure number now to decide which pitches are possible
+                #         self.harmonic_measure_number = random.randint(1, self.song.num_measures)
+                #         possible_pitches = self._get_pitches_in_range(self.song.harmonic_structure[self.harmonic_measure_number-1]["melody"], self.song.melody_range)
+                #     else:
+                #         possible_pitches = self._get_pitches_in_range(self.song.pitch_config.melody_note_subset, self.song.melody_range)
+                #     self.pitch = random.choice(possible_pitches)
+                #     self.possible_pitches = possible_pitches # save the possible pitches that were chosen from
+                #     velocity_multiplier *= config.velocity.melody_velocity_multiplier
+                # else:
+                #     # create a harmony note
+                #     if self.song.pitch_config.change_harmonies:
+                #         # need to decide on a measure number now to decide which pitches are possible
+                #         self.harmonic_measure_number = random.randint(1, self.song.num_measures)
+                #         possible_pitches = self._get_pitches_in_range(self.song.harmonic_structure[self.harmonic_measure_number-1]["harmony"], self.song.harmony_range)
+                #     else:
+                #         possible_pitches = self._get_pitches_in_range(self.song.pitch_config.harmony_note_subset, self.song.harmony_range)
+                #     self.pitch = random.choice(possible_pitches)
+                #     self.possible_pitches = possible_pitches # save the possible pitches that were chosen from
+                #     velocity_multiplier *= config.velocity.harmony_velocity_multiplier
 
         # Decide where the note goes
         match config.timing_mode:
             case TimingMode.RANDOM:
+                if config.pitch_mode == PitchMode.MELODY_HARMONY: raise Exception("Melody/harmony pitch generation mode not compatible with random timings")
                 self.start, self.pitch = self._get_random_valid_onset_and_pitch(possible_pitches)
                 if self.start == None: return # This should only happen if there is no possible onset/pitch combo left to place a new note
                 self.end = self.start + self.duration
                 self._update_pitch_timings()
             case TimingMode.MEASURE:
-                beat, self.pitch = self._get_random_valid_beat_and_pitch(possible_pitches, config.pitch_mode)
-                self.beat = beat
-                num_beats = self.song.beats_per_measure * self.song.num_measures
-                self.start = self._get_note_start_from_beat(beat, num_beats, self.song.file_length)
-                self._update_pitch_beats(beat, num_beats)
+                self.beat, self.pitch = self._get_random_valid_beat_and_pitch(possible_pitches, config.pitch_mode)
+                if self.beat == None: return # This should only happen if there is no possible onset/pitch combo left to place a new note
+                # Find a start timing for the note, which also includes adding jitter
+                self.start = self._get_note_start_from_beat(self.beat, self.song.file_length)
+                self.end = self.start + self.duration
+                self._update_pitch_beats()
 
-                beat_in_measure = ((beat-1)%self.song.beats_per_measure) + 1
+                beat_in_measure = ((self.beat-1)%self.song.beats_per_measure) + 1
                 # this is the fraction of the measure that this beat is on (halfway through measure, at the start)
                 measure_progress = (beat_in_measure-1)/self.song.beats_per_measure
                 if measure_progress == 0.0:
@@ -391,28 +419,9 @@ class Note():
                 else:
                     self.velocity = Util.get_random_value_in_range(self.song.timing_config.weak_beat_velocity)
 
-                # num_beats = self.song.beats_per_measure * self.song.num_measures
-                # beat = self._get_beat(config, num_beats)
-                # if beat == None: return
-                # self.beat = beat
-                # self.start = self._get_note_start_from_beat(beat, num_beats, self.song.file_length, timing_buffer)
-                # self._update_pitch_beats(beat, num_beats, timing_buffer)
-
-                # beat_in_measure = ((beat-1)%self.song.beats_per_measure) + 1
-                # # this is the fraction of the measure that this beat is on (halfway through measure, at the start)
-                # measure_progress = (beat_in_measure-1)/self.song.beats_per_measure
-                # if measure_progress == 0.0:
-                #     self.velocity = Util.get_random_value_in_range(self.song.timing_config.strong_beat_velocity)
-                # elif measure_progress == 0.5:
-                #     self.velocity = Util.get_random_value_in_range(self.song.timing_config.medium_beat_velocity)
-                # else:
-                #     self.velocity = Util.get_random_value_in_range(self.song.timing_config.weak_beat_velocity)
-
         # crop the note if it goes past the ending buffer
-        if (self.start + self.duration > self.song.file_length - Song.TIMING_BUFFER): # type: ignore
-            self.duration = self.song.file_length - Song.TIMING_BUFFER - self.start # type: ignore
-
-        self.end = self.start + self.duration # type: ignore
+        if (self.end > self.song.file_length - Song.TIMING_BUFFER):
+            self.end = self.song.file_length - Song.TIMING_BUFFER
 
         # Choose random velocity from velocity range if one hasn't been picked yet
         if self.velocity == None:
@@ -427,52 +436,27 @@ class Note():
 
         #print(f"Note: {self.note_number}, Pitch: {self.pitch}, Start: {self.start}, End: {self.end}, Beat: {self.beat}, Velocity: {self.velocity}")
 
-    def _find_end_beat(self, start_beat, num_beats):
-        quantize_interval = (self.song.file_length - (2*Song.TIMING_BUFFER)) / num_beats
+    
+    # Return how many beats should be occupied by a note of this duration
+    def _get_num_beats_from_duration(self, duration):
+        total_beats = self.song.beats_per_measure * self.song.num_measures
+        file_length = self.song.file_length
 
-        next_occupied_beat = self._get_next_occupied_beat(start_beat)
-        current_end_beat = self._get_beat_from_time(self.start + self.duration, num_beats, self.song.file_length, Song.TIMING_BUFFER) # type: ignore
+        quantize_interval = (file_length - (2*Song.TIMING_BUFFER)) / total_beats
+        return int((duration // quantize_interval) + 1)
 
-        end_beat = None
 
-        if next_occupied_beat == None: 
-            end_beat = current_end_beat
-
-        # if the end beat is after the next occupied beat, we need to shorten the note to end before that next occupied beat
-        elif current_end_beat >= next_occupied_beat:
-            end_beat = next_occupied_beat - 1
-
-        # otherwise, do nothing and return the current end beat
-        else: end_beat = current_end_beat
-
-        # update the duration of note to cut off before the note's ending beat if the duration is that long (amount is based on the amount the next note can jitter)
-        end_time = self._get_time_from_beat(end_beat+1, num_beats, self.song.file_length, Song.TIMING_BUFFER) - quantize_interval*self.song.timing_config.jitter_amount[1]
-        if self.start + self.duration > end_time: self.duration = end_time - self.start # type: ignore
-
-        return end_beat
-
-    def _get_next_occupied_beat(self, start_beat):
-        beats_for_pitch = self.song.pitch_beats[self.pitch]
-        sorted_beats = sorted(beats_for_pitch)
-
-        next_beat = None
-        for beat in sorted_beats:
-            if beat > start_beat: 
-                next_beat = beat
-                break
-        
-        return next_beat
-
-    def _get_time_from_beat(self, beat, num_beats, file_length, timing_buffer):
-        quantize_interval = (file_length - (2*timing_buffer)) / num_beats
-        time = ((beat - 1) * quantize_interval) + timing_buffer
+    def _get_time_from_beat(self, beat, num_beats, file_length):
+        quantize_interval = (file_length - (2*Song.TIMING_BUFFER)) / num_beats
+        time = ((beat - 1) * quantize_interval) + Song.TIMING_BUFFER
         return time
 
-    def _get_beat_from_time(self, time, num_beats, file_length, timing_buffer):
-        quantize_interval = (file_length - (2*timing_buffer)) / num_beats
-        return int(((time - timing_buffer) // quantize_interval) + 1)
+    def _get_beat_from_time(self, time, num_beats, file_length):
+        quantize_interval = (file_length - (2*Song.TIMING_BUFFER)) / num_beats
+        return int(((time - Song.TIMING_BUFFER) // quantize_interval) + 1)
 
-    def _get_note_start_from_beat(self, beat, num_beats, file_length):
+    def _get_note_start_from_beat(self, beat, file_length):
+        num_beats = self.song.beats_per_measure * self.song.num_measures
         quantize_interval = (file_length - (2*Song.TIMING_BUFFER)) / num_beats
         start = ((beat - 1) * quantize_interval) + Song.TIMING_BUFFER
 

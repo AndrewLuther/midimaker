@@ -4,7 +4,7 @@ note_length_precision: 1 # number of decimal places following not length
 
 note_duration: [2.0, 2.0]
 
-pitch_mode: random # random, subset, melody_harmony
+pitch_mode: melody_harmony # random, subset, melody_harmony
 timing_mode: measure # random, measure
 
 velocity:
@@ -44,7 +44,7 @@ timing_measure:
   file_length: [10.0, 30.0] # in seconds
   jitter: true
   jitter_amount: [0.01, 0.06] # in percentage of beat length
-  num_measures: [12, 12]
+  num_measures: [16, 16]
   beats_per_measure: [4]
   strong_beat_velocity: [90, 105]
   medium_beat_velocity: [70, 99]
