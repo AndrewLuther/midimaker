@@ -101,10 +101,6 @@ class Song():
             self.melody_range = self._choose_pitch_range(self.pitch_config.melody_range, self.pitch_config.melody_range_subset)
             self.harmony_range = self._choose_pitch_range(self.pitch_config.harmony_range, self.pitch_config.harmony_range_subset)
 
-            # Tracking for beats that have already been used in the melody
-            if not self.pitch_config.chords_in_melody:
-                self.occupied_melody_beats = []
-
             if self.pitch_config.change_harmonies:
                 if self.config.timing_mode != TimingMode.MEASURE: raise Exception("Timing mode must be set to 'measure' for harmonies to change.")
                 self.harmonic_structure = self._create_harmonic_structure()
@@ -115,6 +111,13 @@ class Song():
             harmonies = json.load(file)
 
         note_subsets = harmonies["note_subsets"]
+
+        # add pitch shift to the harmonies
+        for note_subset in note_subsets:
+            for i in range(len(note_subset["melody"])):
+                note_subset["melody"][i] = (note_subset["melody"][i] + self.key_shift) % 12 
+            for i in range(len(note_subset["harmony"])):
+                note_subset["harmony"][i] = (note_subset["harmony"][i] + self.key_shift) % 12 
 
         harmonic_structure = []
 
@@ -153,16 +156,8 @@ class Song():
         for i in range(self.num_notes):
             # create a note
             note = Note(self, i)
-
-            note_creation_attempts = 2
-            attempt_number = 1
-            while (not note.velocity or not note.start or not note.end or not note.pitch) and attempt_number < note_creation_attempts:
-                note = Note(self, i)
-                attempt_number += 1
                 
-
             if note.velocity and note.start and note.end and note.pitch:
-                #print(f"Note Created! Attempts: {attempt_number} | Pitch: {note.pitch} | Beat: {note.beat} | Start: {note.start} | End: {note.end}")
                 self.notes.append(note)
             else:
                 #print(f"Couldn't Create Note! Attempted Pitch: {note.pitch} | Beat: {note.beat}")
@@ -370,29 +365,6 @@ class Note():
                     velocity_multiplier *= config.velocity.harmony_velocity_multiplier
                     self.is_melody_note = False
 
-                # if self.note_number / self.song.num_notes < self.song.pitch_config.percent_melody:
-                #     # create a melody note
-                #     if self.song.pitch_config.change_harmonies:
-                #         # need to decide on a measure number now to decide which pitches are possible
-                #         self.harmonic_measure_number = random.randint(1, self.song.num_measures)
-                #         possible_pitches = self._get_pitches_in_range(self.song.harmonic_structure[self.harmonic_measure_number-1]["melody"], self.song.melody_range)
-                #     else:
-                #         possible_pitches = self._get_pitches_in_range(self.song.pitch_config.melody_note_subset, self.song.melody_range)
-                #     self.pitch = random.choice(possible_pitches)
-                #     self.possible_pitches = possible_pitches # save the possible pitches that were chosen from
-                #     velocity_multiplier *= config.velocity.melody_velocity_multiplier
-                # else:
-                #     # create a harmony note
-                #     if self.song.pitch_config.change_harmonies:
-                #         # need to decide on a measure number now to decide which pitches are possible
-                #         self.harmonic_measure_number = random.randint(1, self.song.num_measures)
-                #         possible_pitches = self._get_pitches_in_range(self.song.harmonic_structure[self.harmonic_measure_number-1]["harmony"], self.song.harmony_range)
-                #     else:
-                #         possible_pitches = self._get_pitches_in_range(self.song.pitch_config.harmony_note_subset, self.song.harmony_range)
-                #     self.pitch = random.choice(possible_pitches)
-                #     self.possible_pitches = possible_pitches # save the possible pitches that were chosen from
-                #     velocity_multiplier *= config.velocity.harmony_velocity_multiplier
-
         # Decide where the note goes
         match config.timing_mode:
             case TimingMode.RANDOM:
@@ -434,8 +406,6 @@ class Note():
         if self.velocity < config.velocity.note_velocity[0]:
             self.velocity = config.velocity.note_velocity[0]
 
-        #print(f"Note: {self.note_number}, Pitch: {self.pitch}, Start: {self.start}, End: {self.end}, Beat: {self.beat}, Velocity: {self.velocity}")
-
     
     # Return how many beats should be occupied by a note of this duration
     def _get_num_beats_from_duration(self, duration):
@@ -444,16 +414,6 @@ class Note():
 
         quantize_interval = (file_length - (2*Song.TIMING_BUFFER)) / total_beats
         return int((duration // quantize_interval) + 1)
-
-
-    def _get_time_from_beat(self, beat, num_beats, file_length):
-        quantize_interval = (file_length - (2*Song.TIMING_BUFFER)) / num_beats
-        time = ((beat - 1) * quantize_interval) + Song.TIMING_BUFFER
-        return time
-
-    def _get_beat_from_time(self, time, num_beats, file_length):
-        quantize_interval = (file_length - (2*Song.TIMING_BUFFER)) / num_beats
-        return int(((time - Song.TIMING_BUFFER) // quantize_interval) + 1)
 
     def _get_note_start_from_beat(self, beat, file_length):
         num_beats = self.song.beats_per_measure * self.song.num_measures
