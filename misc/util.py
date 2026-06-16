@@ -3,6 +3,7 @@ import shutil
 import random
 from typing import Tuple
 import json
+import math
 
 class Util():
 
@@ -34,3 +35,13 @@ class Util():
         with open(json_filepath) as file:
             data = json.load(file)
         return data
+    
+    @staticmethod
+    def inverse_choose_2(x:int) -> int:
+        return (1 + math.isqrt(1 + 8*x)) // 2
+    
+    @staticmethod
+    def is_valid_n_choose_2(x:int) -> bool:
+        d = 1 + 8*x
+        s = math.isqrt(d)
+        return s*s == d

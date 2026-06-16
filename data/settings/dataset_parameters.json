@@ -1,6 +1,6 @@
 {
-    "description": "20 sample dataset with deliberate note density parameters",
-    "num_samples": 20,
+    "description": "10 sample dataset",
+    "num_samples": 10,
     "deliberate_params": "True",
     "metadata_columns": {
         "canonical_composer": "True",

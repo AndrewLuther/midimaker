@@ -2,6 +2,7 @@ import random
 from typing import Tuple
 import json
 import warnings
+from itertools import combinations, combinations_with_replacement
 
 from gen.config_parse import PitchMode, TimingMode
 from misc.util import Util
@@ -36,15 +37,11 @@ class Song():
                 if self.total_files == 1: incr = 0
                 else: incr = (explore_vals[1] - explore_vals[0]) / (self.total_files - 1)
                 return round(explore_vals[0] + (self.song_index*incr))
-                
-                # explore_vals = explore_params[param_name]
-                # list_index = self.song_index % len(explore_vals)
-                # return explore_vals[list_index]
             
         if len(param) > 2: return Util.get_random_value_from_list(param)
         else: return Util.get_random_value_in_range(param)
 
-    def _determine_song_specific_range_parameter_value(self, param, param_name):
+    def _determine_song_specific_range_parameter_value(self, param, param_name, with_replacement=False, round=False):
         locked_params = self.deliberate_params.get("locked_params")
         explore_params = self.deliberate_params.get("explore_params")
 
@@ -52,20 +49,26 @@ class Song():
             if param_name in locked_params.keys():
                 return locked_params[param_name]
             elif param_name in explore_params.keys():
-                explore_vals = explore_params[param_name]
-                if self.total_files == 0: incr = 0
-                else: incr =  2 * (explore_vals[1] - explore_vals[0]) / ((self.total_files) - 2) # 2 files for the initial range
-                
-                if self.song_index % 2 == 0:
-                    range_min = explore_vals[0] + self.song_index//2*incr
-                    range_max = explore_vals[1]
-                else:
-                    range_min = explore_vals[0] 
-                    range_max = explore_vals[1] - self.song_index//2*incr
+                value_range = explore_params[param_name]
 
-                if range_max < explore_vals[0]: range_max = explore_vals[0]
-                if range_min > explore_vals[1]: range_min = explore_vals[1]
-                return [range_min, range_max]
+                if not(Util.is_valid_n_choose_2(self.total_files)): warnings.warn("The number of files is not in the binomial dist.", stacklevel=2)
+
+                range_splits = Util.inverse_choose_2(self.total_files)
+                # With replacement, we get one less split because we need an additional combination for each split
+                if with_replacement: range_splits -= 1
+                incr = (value_range[1] - value_range[0]) / (range_splits - 1)
+
+                if round:
+                    split_values = [int(split*incr) + value_range[0] for split in range(range_splits)]
+                else:
+                    split_values = [split*incr + value_range[0] for split in range(range_splits)]
+                if with_replacement:
+                    file_ranges = [combination for combination in combinations_with_replacement(split_values, 2)]
+                else:
+                    file_ranges = [combination for combination in combinations(split_values, 2)]
+
+                file_ranges
+                return file_ranges[self.song_index]
             
         return param
 
@@ -74,7 +77,9 @@ class Song():
 
         self.file_length = self._determine_song_specific_parameter_value(self.timing_config.file_length, "timing_config.file_length")
         self.num_notes = self._determine_song_specific_parameter_value(self.config.num_notes, "config.num_notes")
-        self.note_duration_range = self._determine_song_specific_range_parameter_value(self.config.note_duration, "config.note_duration")
+        self.note_duration_range = self._determine_song_specific_range_parameter_value(self.config.note_duration, "config.note_duration", with_replacement=True)
+        self.note_velocity_range = self._determine_song_specific_range_parameter_value(self.config.velocity.note_velocity, "config.velocity.note_velocity", with_replacement=True, round=True)
+        print(self.note_velocity_range)
 
         # Timing song specific parameters
         if self.config.timing_mode == TimingMode.MEASURE:
@@ -160,8 +165,7 @@ class Song():
             if note.velocity and note.start and note.end and note.pitch:
                 self.notes.append(note)
             else:
-                #print(f"Couldn't Create Note! Attempted Pitch: {note.pitch} | Beat: {note.beat}")
-                print(f"Ran out of room for notes! Song:{self.song_index}")
+                warnings.warn(f"Ran out of room for notes! Song:{self.song_index}")
 
     # simple getter to access config from other classes
     def get_config(self):
@@ -397,7 +401,7 @@ class Note():
 
         # Choose random velocity from velocity range if one hasn't been picked yet
         if self.velocity == None:
-            self.velocity = Util.get_random_value_in_range(config.velocity.note_velocity)
+            self.velocity = Util.get_random_value_in_range(self.song.note_velocity_range)
 
         # Make sure velocity never goes outside of the overall range after multipliers
         self.velocity = int(velocity_multiplier * self.velocity)

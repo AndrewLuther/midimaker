@@ -4,8 +4,8 @@ note_length_precision: 1 # number of decimal places following not length
 
 note_duration: [0.5, 0.5]
 
-pitch_mode: melody_harmony # random, subset, melody_harmony
-timing_mode: measure # random, measure
+pitch_mode: random # random, subset, melody_harmony
+timing_mode: random # random, measure
 
 velocity:
   note_velocity: [20, 127]

@@ -19,8 +19,6 @@ class RulesetMaker():
 
                 self._create_subset(midi_output_path, structure_subset_params, param_subset_params)
 
-
-
     def _create_subset(self, output_path, structure_subset_params, param_subset_params):
         config_filepath = os.path.join(Directories.RULESET_CONFIGS, structure_subset_params["id"] + ".yaml")
         delib_param_filepath = os.path.join(Directories.RULESET_DELIB_PARAMS, param_subset_params["id"] + ".json")
