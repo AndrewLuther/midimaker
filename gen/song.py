@@ -34,11 +34,14 @@ class Song():
                 return locked_params[param_name]
             elif param_name in explore_params.keys():
                 explore_vals = explore_params[param_name]
+                if type(explore_vals) is not list:
+                    return explore_vals
                 if self.total_files == 1: incr = 0
                 else: incr = (explore_vals[1] - explore_vals[0]) / (self.total_files - 1)
                 return round(explore_vals[0] + (self.song_index*incr))
-            
-        if len(param) > 2: return Util.get_random_value_from_list(param)
+
+        if type(param) is not list: return param    
+        elif len(param) > 2: return Util.get_random_value_from_list(param)
         else: return Util.get_random_value_in_range(param)
 
     def _determine_song_specific_range_parameter_value(self, param, param_name, with_replacement=False, round=False):
@@ -79,7 +82,9 @@ class Song():
         self.num_notes = self._determine_song_specific_parameter_value(self.config.num_notes, "config.num_notes")
         self.note_duration_range = self._determine_song_specific_range_parameter_value(self.config.note_duration, "config.note_duration", with_replacement=True)
         self.note_velocity_range = self._determine_song_specific_range_parameter_value(self.config.velocity.note_velocity, "config.velocity.note_velocity", with_replacement=True, round=True)
-        print(self.note_velocity_range)
+        
+        if self.config.timing_mode == TimingMode.MEASURE:
+            self.equally_split_beat_strength_velocity = self._determine_song_specific_parameter_value(self.timing_config.equally_split_beat_strength_velocity, "timing_config.equally_split_beat_strength_velocity")
 
         # Timing song specific parameters
         if self.config.timing_mode == TimingMode.MEASURE:
@@ -344,7 +349,6 @@ class Note():
         config = self.song.get_config()
 
         # Choose random duration from duration range rounded to a precision
-        
         self.duration = round(random.uniform(self.song.note_duration_range[0], self.song.note_duration_range[1]), config.note_length_precision)
 
         velocity_multiplier = 1
@@ -388,12 +392,27 @@ class Note():
                 beat_in_measure = ((self.beat-1)%self.song.beats_per_measure) + 1
                 # this is the fraction of the measure that this beat is on (halfway through measure, at the start)
                 measure_progress = (beat_in_measure-1)/self.song.beats_per_measure
+
+                if self.song.equally_split_beat_strength_velocity:
+                    min_vel = self.song.note_velocity_range[0]
+                    max_vel = self.song.note_velocity_range[1]
+                    vel_split_incr = (max_vel - min_vel) // 3
+
                 if measure_progress == 0.0:
-                    self.velocity = Util.get_random_value_in_range(self.song.timing_config.strong_beat_velocity)
+                    if self.song.equally_split_beat_strength_velocity:
+                        self.velocity = random.randint(min(min_vel + 2*vel_split_incr+1, max_vel), max_vel)
+                    else:
+                        self.velocity = Util.get_random_value_in_range(self.song.timing_config.strong_beat_velocity)
                 elif measure_progress == 0.5:
-                    self.velocity = Util.get_random_value_in_range(self.song.timing_config.medium_beat_velocity)
+                    if self.song.equally_split_beat_strength_velocity:
+                        self.velocity = random.randint(min(min_vel + vel_split_incr+1, min_vel + 2*vel_split_incr), min_vel + 2*vel_split_incr)
+                    else:
+                        self.velocity = Util.get_random_value_in_range(self.song.timing_config.medium_beat_velocity)
                 else:
-                    self.velocity = Util.get_random_value_in_range(self.song.timing_config.weak_beat_velocity)
+                    if self.song.equally_split_beat_strength_velocity:
+                        self.velocity = random.randint(min_vel, min_vel + vel_split_incr)
+                    else:
+                        self.velocity = Util.get_random_value_in_range(self.song.timing_config.weak_beat_velocity)
 
         # crop the note if it goes past the ending buffer
         if (self.end > self.song.file_length - Song.TIMING_BUFFER):

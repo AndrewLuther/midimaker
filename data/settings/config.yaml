@@ -2,14 +2,14 @@
 num_notes: [300, 300] # the number of notes that the system will ATTEMPT to create (may not create all notes if there isn't room based on pitch/timing settings)
 note_length_precision: 1 # number of decimal places following not length
 
-note_duration: [0.5, 0.5]
+note_duration: [0.5, 2.0]
 
-pitch_mode: random # random, subset, melody_harmony
-timing_mode: random # random, measure
+pitch_mode: melody_harmony # random, subset, melody_harmony
+timing_mode: measure # random, measure
 
 velocity:
   note_velocity: [20, 127]
-  melody_velocity_multiplier: 1.2
+  melody_velocity_multiplier: 1.0
   harmony_velocity_multiplier: 0.7
 
 ## pitch_mode settings ##
@@ -46,6 +46,7 @@ timing_measure:
   jitter_amount: [0.01, 0.06] # in percentage of beat length
   num_measures: [32, 32]
   beats_per_measure: [4]
+  equally_split_beat_strength_velocity: true
   strong_beat_velocity: [90, 105]
   medium_beat_velocity: [70, 99]
   weak_beat_velocity: [40, 69]

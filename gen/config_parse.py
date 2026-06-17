@@ -55,6 +55,7 @@ class TimingMeasure(BaseModel):
     jitter_amount: Tuple[float, float]
     num_measures: Tuple[int, int]
     beats_per_measure: list[int]
+    equally_split_beat_strength_velocity: bool
     strong_beat_velocity: Tuple[int, int]
     medium_beat_velocity: Tuple[int, int]
     weak_beat_velocity: Tuple[int, int]

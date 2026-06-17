@@ -25,6 +25,10 @@
         {
             "id": "note_length",
             "short_id": "nl"
+        },
+        {
+            "id": "note_velocity",
+            "short_id": "nv"
         }
     ]
 

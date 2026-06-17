@@ -1,7 +1,10 @@
 {
     "locked_params" : {
         "timing_config.file_length": 30.0,
-        "timing_config.beats_per_measure": 4
+        "timing_config.beats_per_measure": 4,
+        "config.note_duration": [0.5, 2.0],
+        "config.velocity.note_velocity": [20, 127],
+        "timing_config.equally_split_beat_strength_velocity": true
     },
 
     "explore_params" : {
