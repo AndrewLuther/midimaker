@@ -44,5 +44,5 @@ class RulesetMaker():
             file_info_filepath = os.path.join(file_info_output_path, file_info_filename)
 
             with open(file_info_filepath, "w") as fp:
-                json.dump(file_info, fp)
+                json.dump(file_info, fp, indent=2)
 

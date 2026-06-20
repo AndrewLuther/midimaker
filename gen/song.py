@@ -21,7 +21,11 @@ class Song():
         self.timing_config = self.config.get_timing_config()
         self.pitch_config = self.config.get_pitch_config()
 
+        # parameter function
+
         self._set_song_specific_parmeters()
+
+        # generate song
         
         self._generate_song()
 
@@ -82,7 +86,8 @@ class Song():
         self.num_notes = self._determine_song_specific_parameter_value(self.config.num_notes, "config.num_notes")
         self.note_duration_range = self._determine_song_specific_range_parameter_value(self.config.note_duration, "config.note_duration", with_replacement=True)
         self.note_velocity_range = self._determine_song_specific_range_parameter_value(self.config.velocity.note_velocity, "config.velocity.note_velocity", with_replacement=True, round=True)
-        
+        self.pitch_range = self._determine_song_specific_range_parameter_value(self.pitch_config.pitch_range, "pitch_config.pitch_range", with_replacement=False, round=True)       
+
         if self.config.timing_mode == TimingMode.MEASURE:
             self.equally_split_beat_strength_velocity = self._determine_song_specific_parameter_value(self.timing_config.equally_split_beat_strength_velocity, "timing_config.equally_split_beat_strength_velocity")
 
@@ -108,8 +113,14 @@ class Song():
                 self.key_shift = 0
 
         if self.config.pitch_mode == PitchMode.MELODY_HARMONY:
-            self.melody_range = self._choose_pitch_range(self.pitch_config.melody_range, self.pitch_config.melody_range_subset)
-            self.harmony_range = self._choose_pitch_range(self.pitch_config.harmony_range, self.pitch_config.harmony_range_subset)
+            self.equally_split_melody_harmony = self.pitch_config.equally_split_melody_harmony
+            if self.equally_split_melody_harmony:
+                halfway_point = self.pitch_range[0] + ((self.pitch_range[1] - self.pitch_range[0]) // 2)
+                self.melody_range = [halfway_point, self.pitch_range[1]]
+                self.harmony_range = [self.pitch_range[0], halfway_point - 1]
+            else:
+                self.melody_range = self._choose_pitch_range(self.pitch_config.melody_range, self.pitch_config.melody_range_subset)
+                self.harmony_range = self._choose_pitch_range(self.pitch_config.harmony_range, self.pitch_config.harmony_range_subset)
 
             if self.pitch_config.change_harmonies:
                 if self.config.timing_mode != TimingMode.MEASURE: raise Exception("Timing mode must be set to 'measure' for harmonies to change.")
@@ -336,7 +347,7 @@ class Note():
         buffer = 0.05
 
         # TODO maybe should handle scenario where randomly get a start/end at the exact start/end of range? 
-        # Does that matter? Would potentially need some weird handling for buffer time, but could just make is so
+        # Does that matter? Would potentially need some weird handling for buffer time, but could just make it so
         # There's no buffer in this rare edge case
 
         if self.start-buffer > removed_timing[0]:
@@ -356,11 +367,9 @@ class Note():
         # Decide which pitch to use
         match config.pitch_mode:
             case PitchMode.RANDOM:
-                pitch_range = self.song.pitch_config.pitch_range
-                possible_pitches = [pitch for pitch in range(pitch_range[0], pitch_range[1]+1)]
-                #self.pitch = Util.get_random_value_in_range(self.song.pitch_config.pitch_range)
+                possible_pitches = [pitch for pitch in range(self.song.pitch_range[0], self.song.pitch_range[1]+1)]
             case PitchMode.SUBSET:
-                possible_pitches = self._get_pitches_in_range(self.song.pitch_config.note_subset, self.song.pitch_config.pitch_range)
+                possible_pitches = self._get_pitches_in_range(self.song.pitch_config.note_subset, self.song.pitch_range)
             case PitchMode.MELODY_HARMONY:
                 if (self.note_number / self.song.num_notes) < self.song.pitch_config.percent_melody:
                     # create a melody note

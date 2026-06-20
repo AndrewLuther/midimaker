@@ -31,6 +31,8 @@ class PitchSubset(BaseModel):
 
 class PitchMelodyHarmony(BaseModel):
     percent_melody: float
+    equally_split_melody_harmony: bool
+    pitch_range: Tuple[int, int]
     melody_range: Tuple[int, int]
     harmony_range: Tuple[int, int]
     melody_range_subset: int
