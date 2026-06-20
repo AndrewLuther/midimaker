@@ -240,12 +240,13 @@ class Note():
     def _get_random_valid_beat_and_pitch(self, possible_pitches:list[int], pitch_mode):
         possible_beats_ranges = []
 
-        beats_needed = self._get_num_beats_from_duration(self.duration)
+        beats_needed = self._get_num_beats_from_duration(self.duration + self._get_max_possible_jitter())
 
         for pitch in possible_pitches:
             unoccupied_beat_ranges = self.song.pitch_beats.setdefault(pitch, self._get_valid_beats_for_pitch(pitch, pitch_mode))
             for unoccupied_beat_range in unoccupied_beat_ranges:
                 if (unoccupied_beat_range[1] - unoccupied_beat_range[0]) + 1 >= beats_needed:
+
                     possible_beats_ranges.append({
                         "min_beat": unoccupied_beat_range[0],
                         "max_beat": unoccupied_beat_range[1] - (beats_needed - 1),
@@ -331,7 +332,7 @@ class Note():
                         melody_beat_ranges.append((self.beat + 1, mel_removed_range[1]))
 
 
-    def _update_pitch_timings(self):
+    def _update_pitch_timings(self, buffer=0.05):
         timings = self.song.pitch_timings.get(self.pitch)
 
         removed_timing = None
@@ -343,8 +344,6 @@ class Note():
         if removed_timing == None:
             warnings.warn("Attempted to add note at an invalid onset timing.", stacklevel=2)
             return
-        
-        buffer = 0.05
 
         # TODO maybe should handle scenario where randomly get a start/end at the exact start/end of range? 
         # Does that matter? Would potentially need some weird handling for buffer time, but could just make it so
@@ -397,6 +396,7 @@ class Note():
                 self.start = self._get_note_start_from_beat(self.beat, self.song.file_length)
                 self.end = self.start + self.duration
                 self._update_pitch_beats()
+                self._update_pitch_timings(buffer=0)
 
                 beat_in_measure = ((self.beat-1)%self.song.beats_per_measure) + 1
                 # this is the fraction of the measure that this beat is on (halfway through measure, at the start)
@@ -446,20 +446,38 @@ class Note():
 
         quantize_interval = (file_length - (2*Song.TIMING_BUFFER)) / total_beats
         return int((duration // quantize_interval) + 1)
+    
+    def _get_max_possible_jitter(self):
+        num_beats = self.song.beats_per_measure * self.song.num_measures
+        quantize_interval = (self.song.file_length - (2*Song.TIMING_BUFFER)) / num_beats
+        max_jitter_percent = self.song.timing_config.jitter_amount[1]
+        return quantize_interval*max_jitter_percent
 
     def _get_note_start_from_beat(self, beat, file_length):
         num_beats = self.song.beats_per_measure * self.song.num_measures
         quantize_interval = (file_length - (2*Song.TIMING_BUFFER)) / num_beats
         start = ((beat - 1) * quantize_interval) + Song.TIMING_BUFFER
+        end = start + self.duration
 
         # add/subtract jitter if specified
         if self.song.timing_config.jitter:
             jitter_percent = random.uniform(self.song.timing_config.jitter_amount[0], self.song.timing_config.jitter_amount[1])
             jitter_amount = quantize_interval*jitter_percent
-            # half the time add the jitter, the other half of the time subtract it
-            if bool(random.randint(0,1)): start += jitter_amount
-            else: start -= jitter_amount
-            # if jitter moved the note before the 0.5 second mark, don't move it past there
-            if start < Song.TIMING_BUFFER: start = Song.TIMING_BUFFER
+            jitters = []
+            poss_jitters = [jitter_amount, -jitter_amount, 0]
+
+            timings = self.song.pitch_timings.setdefault(self.pitch, [(self.song.TIMING_BUFFER, self.song.file_length - self.song.TIMING_BUFFER)])
+            for timing in timings:
+                for jitter in poss_jitters:
+                    start_jitter = start + jitter
+                    end_jitter = end + jitter
+                    if start_jitter > timing[0] and start_jitter < timing[1] and end_jitter > timing[0] and end_jitter < timing[1]:
+                        jitters.append(jitter)
+            
+            if len(jitters) > 1: jitters.remove(0)
+            elif len(jitters) == 0:
+                warnings.warn("Generated invalid beat timing for a note.", stacklevel=2)
+            random_jitter = random.choice(jitters)
+            start += random_jitter
 
         return start
