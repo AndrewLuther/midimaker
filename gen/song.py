@@ -48,7 +48,7 @@ class Song():
         elif len(param) > 2: return Util.get_random_value_from_list(param)
         else: return Util.get_random_value_in_range(param)
 
-    def _determine_song_specific_range_parameter_value(self, param, param_name, with_replacement=False, round=False):
+    def _determine_song_specific_range_parameter_value(self, param, param_name, unique_ranges=10, with_replacement=False, round=False):
         locked_params = self.deliberate_params.get("locked_params")
         explore_params = self.deliberate_params.get("explore_params")
 
@@ -58,9 +58,10 @@ class Song():
             elif param_name in explore_params.keys():
                 value_range = explore_params[param_name]
 
-                if not(Util.is_valid_n_choose_2(self.total_files)): warnings.warn("The number of files is not in the binomial dist.", stacklevel=2)
+                if not(Util.is_valid_n_choose_2(unique_ranges)): 
+                    raise Exception("The number of splits is not in the binomial dist.")
 
-                range_splits = Util.inverse_choose_2(self.total_files)
+                range_splits = Util.inverse_choose_2(unique_ranges)
                 # With replacement, we get one less split because we need an additional combination for each split
                 if with_replacement: range_splits -= 1
                 incr = (value_range[1] - value_range[0]) / (range_splits - 1)
@@ -69,13 +70,14 @@ class Song():
                     split_values = [int(split*incr) + value_range[0] for split in range(range_splits)]
                 else:
                     split_values = [split*incr + value_range[0] for split in range(range_splits)]
+
                 if with_replacement:
                     file_ranges = [combination for combination in combinations_with_replacement(split_values, 2)]
                 else:
                     file_ranges = [combination for combination in combinations(split_values, 2)]
 
                 file_ranges
-                return file_ranges[self.song_index]
+                return file_ranges[self.song_index%unique_ranges]
             
         return param
 
@@ -237,44 +239,40 @@ class Note():
             pitch = unoccupied_time_range["pitch"]
             return onset, pitch
         
-    # checking this ensures that a note on a different beat hasn't been jittered enough to overlap with the beats
-    def _is_start_and_end_availible(self, pitch, beat_range):
-        num_beats = self.song.beats_per_measure * self.song.num_measures
-        quantize_interval = (self.song.file_length - (2*Song.TIMING_BUFFER)) / num_beats
-        start = ((beat_range[0] - 1) * quantize_interval) + Song.TIMING_BUFFER
-        end = start + self.duration
-
-        timings = self.song.pitch_timings.setdefault(pitch, [(self.song.TIMING_BUFFER, self.song.file_length - self.song.TIMING_BUFFER)])
-        for timing in timings: 
-            if start >= timing[0] and start <= timing[1] and end >= timing[0] and end <= timing[1]:
-                return True
-            
-        return False
+    def _get_time_from_beat(self, beat):
+        quantize_interval = self._get_quantize_interval()
+        return ((beat - 1) * quantize_interval) + Song.TIMING_BUFFER
         
+    def _get_possible_beats_for_time_range(self, pitch, time_range, pitch_mode):
+        poss_beats = []
+        free_beat_ranges = self.song.pitch_beats.setdefault(pitch, self._get_valid_beats_for_pitch(pitch, pitch_mode))
+        for beat_range in free_beat_ranges:
+            beat_time_range = [self._get_time_from_beat(beat_range[0]), self._get_time_from_beat(beat_range[1])]
+            if beat_time_range[0] >= time_range[0] and beat_time_range[1] <= time_range[1]:
+                for beat in range(beat_range[0], beat_range[1]):
+                    beat_time = self._get_time_from_beat(beat)
+                    if beat_time >= time_range[0] and beat_time + self.duration <= time_range[1]: poss_beats.append(beat)
+        return poss_beats
+    
     def _get_random_valid_beat_and_pitch(self, possible_pitches:list[int], pitch_mode):
-        possible_beats_ranges = []
-
-        beats_needed = self._get_num_beats_from_duration(self.duration + self._get_max_possible_jitter())
+        possible_pitch_beats = []
 
         for pitch in possible_pitches:
-            unoccupied_beat_ranges = self.song.pitch_beats.setdefault(pitch, self._get_valid_beats_for_pitch(pitch, pitch_mode))
-            for unoccupied_beat_range in unoccupied_beat_ranges:
-                if (unoccupied_beat_range[1] - unoccupied_beat_range[0]) + 1 >= beats_needed:
-                    if self._is_start_and_end_availible(pitch, unoccupied_beat_range):
-                        possible_beats_ranges.append({
-                            "min_beat": unoccupied_beat_range[0],
-                            "max_beat": unoccupied_beat_range[1] - (beats_needed - 1),
-                            "pitch": pitch
-                        })
+            unoccupied_time_ranges = self.song.pitch_timings.setdefault(pitch, [(self.song.TIMING_BUFFER, self.song.file_length - self.song.TIMING_BUFFER)])
+            for unoccupied_time_range in unoccupied_time_ranges:
+                beats = self._get_possible_beats_for_time_range(pitch, unoccupied_time_range, pitch_mode)
+                for beat in beats:
+                    possible_pitch_beats.append({
+                        "beat": beat,
+                        "pitch": pitch
+                    })
 
-        if len(possible_beats_ranges) == 0:
-            warnings.warn("There were no valid beat ranges to place a note.", stacklevel=2)
+        if len(possible_pitch_beats) == 0:
             return None, None
+        
         else:
-            unoccupied_beat_range = random.choice(possible_beats_ranges)
-            beat = random.randint(unoccupied_beat_range["min_beat"], unoccupied_beat_range["max_beat"])
-            pitch = unoccupied_beat_range["pitch"]
-            return beat, pitch
+            pitch_beat = random.choice(possible_pitch_beats)
+            return pitch_beat["beat"], pitch_beat["pitch"]
 
     def _get_valid_beats_for_pitch(self, pitch, pitch_mode):
         if pitch_mode == PitchMode.MELODY_HARMONY:
@@ -452,6 +450,13 @@ class Note():
         if self.velocity < config.velocity.note_velocity[0]:
             self.velocity = config.velocity.note_velocity[0]
 
+
+    def _get_quantize_interval(self):
+        total_beats = self.song.beats_per_measure * self.song.num_measures
+        file_length = self.song.file_length
+
+        quantize_interval = (file_length - (2*Song.TIMING_BUFFER)) / total_beats
+        return quantize_interval
     
     # Return how many beats should be occupied by a note of this duration
     def _get_num_beats_from_duration(self, duration):

@@ -4,17 +4,20 @@
 
         {
             "id": "atonal_non-quantized",
-            "short_id": "a_nq"
+            "short_id": "anq"
         }, 
         {
-            "id": "tonal_quantized",
-            "short_id": "t_q"
+            "id": "atonal_quantized",
+            "short_id": "aq"
         },
         {
-            "id": "atonal_quantized",
-            "short_id": "a_q"
+            "id": "tonal_non-quantized",
+            "short_id": "tnq"
+        },
+        {
+            "id": "tonal_quantized",
+            "short_id": "tq"
         }
-        
     ],
 
     "param_subsets": [
@@ -29,6 +32,10 @@
         {
             "id": "note_velocity",
             "short_id": "nv"
+        },
+        {
+            "id": "pitch_range",
+            "short_id": "pr"
         }
     ]
 

@@ -3,13 +3,13 @@
         "timing_config.file_length": 30.0,
         "timing_config.beats_per_measure": 4,
 
-        "config.note_duration": [0.5, 2.0],
+        "config.note_duration": [0.1, 1.0],
         
         "config.velocity.note_velocity": [20, 127],
         "timing_config.equally_split_beat_strength_velocity": true,
 
         "pitch_config.equally_split_melody_harmony": true,
-        "pitch_config.pitch_range": [40, 90]
+        "pitch_config.pitch_range": [30, 100]
     },
 
     "explore_params" : {
