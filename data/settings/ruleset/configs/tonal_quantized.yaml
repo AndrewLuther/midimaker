@@ -8,7 +8,7 @@ pitch_mode: melody_harmony # random, subset, melody_harmony
 timing_mode: measure # random, measure
 
 velocity:
-  note_velocity: [20, 120]
+  note_velocity: [20, 127]
   melody_velocity_multiplier: 1.0
   harmony_velocity_multiplier: 0.7
 
@@ -23,6 +23,8 @@ pitch_subset:
 
 pitch_melody_harmony:
   percent_melody: 0.3
+  equally_split_melody_harmony: true
+  pitch_range: [21, 108]
   melody_range: [70, 108]
   harmony_range: [30, 69]
   melody_range_subset: 38 # what size range to choose from the overall range

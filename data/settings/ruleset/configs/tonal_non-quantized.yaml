@@ -1,0 +1,54 @@
+## general settings ##
+num_notes: [100, 300] # the number of notes that the system will ATTEMPT to create (may not create all notes if there isn't room based on pitch/timing settings)
+note_length_precision: 1 # number of decimal places following note length
+
+note_duration: [0.5, 2.0]
+
+pitch_mode: subset # random, subset, melody_harmony
+timing_mode: random # random, measure
+
+velocity:
+  note_velocity: [20, 127]
+  melody_velocity_multiplier: 1.0
+  harmony_velocity_multiplier: 0.7
+
+## pitch_mode settings ##
+pitch_random:
+  pitch_range: [21, 108]
+
+pitch_subset:
+  note_subset: [0, 4, 7, 11]
+  pitch_range: [21, 108]
+  randomize_key: true
+
+pitch_melody_harmony:
+  percent_melody: 0.3
+  equally_split_melody_harmony: true
+  pitch_range: [21, 108]
+  melody_range: [70, 108]
+  harmony_range: [30, 69]
+  melody_range_subset: 38 # what size range to choose from the overall range
+  harmony_range_subset: 14 # what size range to choose from the overall range
+  melody_note_subset: [0, 2, 4, 7, 9, 11]
+  harmony_note_subset: [0, 4, 7]
+  chords_in_melody: false # only can disable if timing is quantized
+  change_harmonies: true # only can enable if timing is in timing_measure mode
+  harmony_measure_interval: 2 # the number of measures that the harmony will change after
+  change_harmony_every_measure: true # only does anything if change_harmonies set to true
+  start_and_end_on_tonic: true # end the song on the tonic note and the first chord defined in harmonies.json (which should be the tonic chord)
+  randomize_key: true
+
+## timing_mode settings ##
+timing_random:
+  file_length: [20.0, 20.0] # in seconds
+
+timing_measure:
+  file_length: [5.0, 30.0] # in seconds
+  jitter: true
+  jitter_amount: [0.01, 0.06] # in percentage of beat length
+  num_measures: [4, 24]
+  beats_per_measure: [4, 3, 6, 8, 16, 9, 12]
+  equally_split_beat_strength_velocity: true
+  strong_beat_velocity: [90, 105]
+  medium_beat_velocity: [70, 99]
+  weak_beat_velocity: [40, 69]

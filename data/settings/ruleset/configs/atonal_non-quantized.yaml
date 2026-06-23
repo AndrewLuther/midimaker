@@ -23,6 +23,8 @@ pitch_subset:
 
 pitch_melody_harmony:
   percent_melody: 0.3
+  equally_split_melody_harmony: true
+  pitch_range: [21, 108]
   melody_range: [70, 100]
   harmony_range: [50, 69]
   melody_range_subset: 24 # what size range to choose from the overall range

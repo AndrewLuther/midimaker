@@ -237,6 +237,20 @@ class Note():
             pitch = unoccupied_time_range["pitch"]
             return onset, pitch
         
+    # checking this ensures that a note on a different beat hasn't been jittered enough to overlap with the beats
+    def _is_start_and_end_availible(self, pitch, beat_range):
+        num_beats = self.song.beats_per_measure * self.song.num_measures
+        quantize_interval = (self.song.file_length - (2*Song.TIMING_BUFFER)) / num_beats
+        start = ((beat_range[0] - 1) * quantize_interval) + Song.TIMING_BUFFER
+        end = start + self.duration
+
+        timings = self.song.pitch_timings.setdefault(pitch, [(self.song.TIMING_BUFFER, self.song.file_length - self.song.TIMING_BUFFER)])
+        for timing in timings: 
+            if start >= timing[0] and start <= timing[1] and end >= timing[0] and end <= timing[1]:
+                return True
+            
+        return False
+        
     def _get_random_valid_beat_and_pitch(self, possible_pitches:list[int], pitch_mode):
         possible_beats_ranges = []
 
@@ -246,12 +260,12 @@ class Note():
             unoccupied_beat_ranges = self.song.pitch_beats.setdefault(pitch, self._get_valid_beats_for_pitch(pitch, pitch_mode))
             for unoccupied_beat_range in unoccupied_beat_ranges:
                 if (unoccupied_beat_range[1] - unoccupied_beat_range[0]) + 1 >= beats_needed:
-
-                    possible_beats_ranges.append({
-                        "min_beat": unoccupied_beat_range[0],
-                        "max_beat": unoccupied_beat_range[1] - (beats_needed - 1),
-                        "pitch": pitch
-                    })
+                    if self._is_start_and_end_availible(pitch, unoccupied_beat_range):
+                        possible_beats_ranges.append({
+                            "min_beat": unoccupied_beat_range[0],
+                            "max_beat": unoccupied_beat_range[1] - (beats_needed - 1),
+                            "pitch": pitch
+                        })
 
         if len(possible_beats_ranges) == 0:
             warnings.warn("There were no valid beat ranges to place a note.", stacklevel=2)
@@ -359,7 +373,7 @@ class Note():
         config = self.song.get_config()
 
         # Choose random duration from duration range rounded to a precision
-        self.duration = round(random.uniform(self.song.note_duration_range[0], self.song.note_duration_range[1]), config.note_length_precision)
+        self.duration = random.uniform(self.song.note_duration_range[0], self.song.note_duration_range[1])
 
         velocity_multiplier = 1
 
@@ -471,7 +485,7 @@ class Note():
                 for jitter in poss_jitters:
                     start_jitter = start + jitter
                     end_jitter = end + jitter
-                    if start_jitter > timing[0] and start_jitter < timing[1] and end_jitter > timing[0] and end_jitter < timing[1]:
+                    if start_jitter >= timing[0] and start_jitter <= timing[1] and end_jitter >= timing[0] and end_jitter <= timing[1]:
                         jitters.append(jitter)
             
             if len(jitters) > 1: jitters.remove(0)
