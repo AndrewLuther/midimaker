@@ -14,6 +14,6 @@
     },
 
     "explore_params" : {
-        "config.note_duration": [3.0, 3.0]
+        "config.note_duration": [0.1, 3.0]
     }
 }

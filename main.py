@@ -15,5 +15,5 @@ def generate_ruleset():
     rm.create_ruleset()
 
 if __name__ == "__main__":
-    generate_ruleset()
-    # generate_dataset()
+    #generate_ruleset()
+    generate_dataset()

@@ -1,6 +1,6 @@
 {
     "description": "10 sample dataset",
-    "num_samples": 1,
+    "num_samples": 5,
     "deliberate_params": "True",
     "metadata_columns": {
         "canonical_composer": "True",
