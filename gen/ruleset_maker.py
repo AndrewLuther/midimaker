@@ -4,6 +4,11 @@ from gen.midi_generator import MidiGenerator
 
 import os
 import json
+import warnings
+
+from pedalboard.io import AudioFile
+from pedalboard import Pedalboard, Reverb, Gain, Limiter
+import numpy as np
 
 class RulesetMaker():
     def __init__(self):
@@ -26,14 +31,12 @@ class RulesetMaker():
         print(config_filepath)
         print(delib_param_filepath)
 
-        file_info_output_path = os.path.join(output_path, "file_info")
-
         file_output_path = os.path.join(output_path, structure_subset_params["id"])
         file_output_path = os.path.join(file_output_path, param_subset_params["id"])
 
 
         os.makedirs(file_output_path, exist_ok=True)
-        os.makedirs(file_info_output_path, exist_ok=True)
+        os.makedirs(Directories.RULESET_MIDI_FILE_INFO, exist_ok=True)
         midi_generator = MidiGenerator(config_filepath, delib_param_filepath)
         for i in range(self.ruleset_params["songs_per_subset"]):
             filename_base = f"{structure_subset_params["short_id"]}_{param_subset_params["short_id"]}_{i}"
@@ -41,8 +44,57 @@ class RulesetMaker():
             midi_filepath = os.path.join(file_output_path, midi_filename)
             file_info = midi_generator.create_midi_file(midi_filepath, i, self.ruleset_params["songs_per_subset"])
             file_info_filename = f"{filename_base}.json"
-            file_info_filepath = os.path.join(file_info_output_path, file_info_filename)
+            file_info_filepath = os.path.join(Directories.RULESET_MIDI_FILE_INFO, file_info_filename)
 
             with open(file_info_filepath, "w") as fp:
                 json.dump(file_info, fp, indent=2)
+
+    # Make sure to render the dry subset before running this
+    def _create_effect_subsets(self):
+        effect_settings:dict = self.ruleset_params["effects"]
+        for id in effect_settings.keys():
+            for effect_setting in effect_settings[id]:
+                output_dir = os.path.join(Directories.RULESET_AUDIO_OUTPUT, id, effect_setting["id"])
+                Util.delete_files_in_dir(output_dir)
+                for subfolder in os.listdir(Directories.RULESET_DRY):
+                    subdir = os.path.join(Directories.RULESET_DRY, subfolder)
+                    for subsubfolder in os.listdir(subdir):
+                        subsubdirectory = os.path.join(subdir, subsubfolder)
+                        for filename in os.listdir(subsubdirectory):
+                            dry_filepath = os.path.join(subsubdirectory, filename)
+                            wet_filepath = os.path.join(output_dir, subfolder, subsubfolder, filename)
+
+                            os.makedirs(os.path.join(output_dir, subfolder, subsubfolder), exist_ok=True)
+                            
+                            if id == "reverb":
+                                self._add_reverb(dry_filepath, wet_filepath, effect_setting["room_size"])
+                            elif id == "noise":
+                                self._add_noise(dry_filepath, wet_filepath, effect_setting["snr_db"])
+                            else:
+                                warnings.warn(f"Effect type {id} has not been implemented.", stacklevel=2)
+                                return
+
+    def _add_reverb(self, dry_filepath, wet_filepath, room_size):
+        with AudioFile(dry_filepath) as f:
+            audio = f.read(f.frames)
+            board = Pedalboard([Reverb(room_size=room_size), Gain(gain_db=5), Limiter(threshold_db=-1)])
+            effected = board(audio, f.samplerate)
+
+        with AudioFile(wet_filepath, "w", f.samplerate, f.num_channels) as o:
+            o.write(effected)
+
+    def _add_noise(self, dry_filepath, wet_filepath, snr_db):
+        with AudioFile(dry_filepath) as f:
+            sr = f.samplerate
+            audio = f.read(f.frames)
+
+        noise = np.random.normal(0, 1, size=audio.shape)
+
+        alpha = np.sqrt((np.sum(audio**2) / np.sum(noise**2)) * 10 ** (-1 * snr_db / 10))
+        output = np.clip(audio + alpha*noise, -1, 1) # TODO do I clip here? Don't understand this stuff super well
+
+        with AudioFile(wet_filepath, "w", sr, 2) as o:
+            np_output = np.array(output)
+            o.write(np_output)
+
 

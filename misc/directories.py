@@ -29,3 +29,8 @@ class Directories():
     RULESET_OUTPUT = os.path.join(DATA_OUTPUT, "ruleset_dataset")
     RULESET_MIDI_OUTPUT = os.path.join(RULESET_OUTPUT, "midi")
     RULESET_AUDIO_OUTPUT = os.path.join(RULESET_OUTPUT, "audio")
+
+    RULESET_MIDI_FILE_INFO = os.path.join(RULESET_OUTPUT, "midi_file_info")
+
+    RULESET_DRY = os.path.join(RULESET_AUDIO_OUTPUT, "dry")
+    RULESET_REVERB = os.path.join(RULESET_AUDIO_OUTPUT, "reverb")

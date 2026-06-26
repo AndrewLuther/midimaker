@@ -2,8 +2,6 @@ import os
 from pathlib import Path
 import datetime
 
-base_dir = "C:\Git\midimaker\data\output\gen_dataset\\2026"
-
 RPR_InsertTrackAtIndex(0, True)
 
 track = RPR_GetTrack(0,0)
@@ -11,22 +9,32 @@ track = RPR_GetTrack(0,0)
 RPR_TrackFX_AddByName(track, "VST3i: ARIA Player (Garritan)", False, -1)
 RPR_TrackFX_SetPreset(track, 0, "piano")
 
-for filename in os.listdir(base_dir):
-    RPR_SetEditCurPos(0, True, False)
+dataset_dir = "C:\\Git\\midimaker\\data\\output\\ruleset_dataset"
 
-    midi_file = os.path.join(base_dir, filename)
+midi_dir = os.path.join(dataset_dir, "midi")
+audio_dir = os.path.join(dataset_dir, "audio", "dry")
 
-    RPR_InsertMedia(midi_file, 0)
+for subfolder in os.listdir(midi_dir):
+    subdir = os.path.join(midi_dir, subfolder)
+    for subsubfolder in os.listdir(subdir):
+        subsubdirectory = os.path.join(subdir, subsubfolder)
+        for filename in os.listdir(subsubdirectory):
+            midi_filepath = os.path.join(subsubdirectory, filename)
+            base_filename = filename.split(".")[0]
+            audio_filename = f"{base_filename}.wav"
+            audio_path = os.path.join(audio_dir, subfolder, subsubfolder)
 
-    RPR_GetSetProjectInfo_String(0, "RENDER_FILE", base_dir, True)
+            RPR_SetEditCurPos(0, True, False)
 
-    base_filename = filename.split(".")[0]
+            RPR_InsertMedia(midi_filepath, 0)
 
-    RPR_GetSetProjectInfo_String(0, "RENDER_PATTERN", f"{base_filename}.wav", True)
+            RPR_GetSetProjectInfo_String(0, "RENDER_FILE", audio_path, True)
 
-    RPR_Main_OnCommand(41824, 0) # render
+            RPR_GetSetProjectInfo_String(0, "RENDER_PATTERN", audio_filename, True)
 
-    item = RPR_GetTrackMediaItem(track, 0)
-    RPR_DeleteTrackMediaItem(track, item)
+            RPR_Main_OnCommand(41824, 0) # render
 
-    RPR_UpdateArrange()
+            item = RPR_GetTrackMediaItem(track, 0)
+            RPR_DeleteTrackMediaItem(track, item)
+
+            RPR_UpdateArrange()

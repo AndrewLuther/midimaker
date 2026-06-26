@@ -14,6 +14,13 @@ def generate_ruleset():
     rm = RulesetMaker()
     rm.create_ruleset()
 
+def generate_ruleset_audio_subsets():
+    rm = RulesetMaker()
+    rm._create_effect_subsets()
+
+
+
 if __name__ == "__main__":
     #generate_ruleset()
-    generate_dataset()
+    #generate_dataset()
+    generate_ruleset_audio_subsets()
