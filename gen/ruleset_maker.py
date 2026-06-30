@@ -53,8 +53,10 @@ class RulesetMaker():
     def _create_effect_subsets(self):
         effect_settings:dict = self.ruleset_params["effects"]
         for id in effect_settings.keys():
+            print(f"Creating {id} effect subset ... ")
             for effect_setting in effect_settings[id]:
                 output_dir = os.path.join(Directories.RULESET_AUDIO_OUTPUT, id, effect_setting["id"])
+                print(f"     subfolder: {effect_setting["id"]}")
                 Util.delete_files_in_dir(output_dir)
                 for subfolder in os.listdir(Directories.RULESET_DRY):
                     subdir = os.path.join(Directories.RULESET_DRY, subfolder)

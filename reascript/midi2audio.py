@@ -2,39 +2,66 @@ import os
 from pathlib import Path
 import datetime
 
-RPR_InsertTrackAtIndex(0, True)
-
-track = RPR_GetTrack(0,0)
-
-RPR_TrackFX_AddByName(track, "VST3i: ARIA Player (Garritan)", False, -1)
-RPR_TrackFX_SetPreset(track, 0, "piano")
-
 dataset_dir = "C:\\Git\\midimaker\\data\\output\\ruleset_dataset"
 
-midi_dir = os.path.join(dataset_dir, "midi")
-audio_dir = os.path.join(dataset_dir, "audio", "dry")
+vst_presets = [
+    {
+        "vst_name": "VST3i: sforzando (Plogue Art et Technologie, Inc)",
+        "preset_name": "salamander",
+        "dry": True
+    },
+    {
+        "vst_name": "VST3i: ARIA Player (Garritan)",
+        "preset_name": "steinway",
+        "dry": False
+    },
+    {
+        "vst_name": "VST3i: ARIA Player (Garritan)",
+        "preset_name": "concert",
+        "dry": False
+    }
+]
 
-for subfolder in os.listdir(midi_dir):
-    subdir = os.path.join(midi_dir, subfolder)
-    for subsubfolder in os.listdir(subdir):
-        subsubdirectory = os.path.join(subdir, subsubfolder)
-        for filename in os.listdir(subsubdirectory):
-            midi_filepath = os.path.join(subsubdirectory, filename)
-            base_filename = filename.split(".")[0]
-            audio_filename = f"{base_filename}.wav"
-            audio_path = os.path.join(audio_dir, subfolder, subsubfolder)
+i = 1
 
-            RPR_SetEditCurPos(0, True, False)
+for vst_preset in vst_presets:
+    RPR_InsertTrackAtIndex(0, True)
 
-            RPR_InsertMedia(midi_filepath, 0)
+    track = RPR_GetTrack(0,0)
 
-            RPR_GetSetProjectInfo_String(0, "RENDER_FILE", audio_path, True)
+    RPR_TrackFX_AddByName(track, vst_preset["vst_name"], False, -1)
+    RPR_TrackFX_SetPreset(track, 0, vst_preset["preset_name"])
 
-            RPR_GetSetProjectInfo_String(0, "RENDER_PATTERN", audio_filename, True)
 
-            RPR_Main_OnCommand(41824, 0) # render
 
-            item = RPR_GetTrackMediaItem(track, 0)
-            RPR_DeleteTrackMediaItem(track, item)
+    midi_dir = os.path.join(dataset_dir, "midi")
+    if vst_preset["dry"]:
+        audio_dir = os.path.join(dataset_dir, "audio", "dry")
+    else:
+        audio_dir = os.path.join(dataset_dir, "audio", "vst", f"vst-{i}")
+        i += 1
 
-            RPR_UpdateArrange()
+    for subfolder in os.listdir(midi_dir):
+        subdir = os.path.join(midi_dir, subfolder)
+        for subsubfolder in os.listdir(subdir):
+            subsubdirectory = os.path.join(subdir, subsubfolder)
+            for filename in os.listdir(subsubdirectory):
+                midi_filepath = os.path.join(subsubdirectory, filename)
+                base_filename = filename.split(".")[0]
+                audio_filename = f"{base_filename}.wav"
+                audio_path = os.path.join(audio_dir, subfolder, subsubfolder)
+
+                RPR_SetEditCurPos(0, True, False)
+
+                RPR_InsertMedia(midi_filepath, 0)
+
+                RPR_GetSetProjectInfo_String(0, "RENDER_FILE", audio_path, True)
+
+                RPR_GetSetProjectInfo_String(0, "RENDER_PATTERN", audio_filename, True)
+
+                RPR_Main_OnCommand(41824, 0) # render
+
+                item = RPR_GetTrackMediaItem(track, 0)
+                RPR_DeleteTrackMediaItem(track, item)
+
+                RPR_UpdateArrange()
