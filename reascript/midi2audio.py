@@ -1,8 +1,11 @@
 import os
 from pathlib import Path
 import datetime
+import csv
 
 dataset_dir = "C:\\Git\\midimaker\\data\\output\\ruleset_dataset"
+metadata_path = os.path.join(dataset_dir, "metadata.csv")
+metadata = [["subset", "filepath", "labelpath"]]
 
 vst_presets = [
     {
@@ -32,13 +35,14 @@ for vst_preset in vst_presets:
     RPR_TrackFX_AddByName(track, vst_preset["vst_name"], False, -1)
     RPR_TrackFX_SetPreset(track, 0, vst_preset["preset_name"])
 
-
-
     midi_dir = os.path.join(dataset_dir, "midi")
     if vst_preset["dry"]:
-        audio_dir = os.path.join(dataset_dir, "audio", "dry")
+        subset = "dry"
+        audio_dir = os.path.join(dataset_dir, "audio", subset)
+        
     else:
-        audio_dir = os.path.join(dataset_dir, "audio", "vst", f"vst-{i}")
+        subset = f"vst-{i}"
+        audio_dir = os.path.join(dataset_dir, "audio", "vst", subset)
         i += 1
 
     for subfolder in os.listdir(midi_dir):
@@ -50,6 +54,8 @@ for vst_preset in vst_presets:
                 base_filename = filename.split(".")[0]
                 audio_filename = f"{base_filename}.wav"
                 audio_path = os.path.join(audio_dir, subfolder, subsubfolder)
+
+                metadata.append([subset, os.path.join(os.path.relpath(audio_path, dataset_dir), audio_filename), os.path.relpath(midi_filepath, dataset_dir)])
 
                 RPR_SetEditCurPos(0, True, False)
 
@@ -65,3 +71,8 @@ for vst_preset in vst_presets:
                 RPR_DeleteTrackMediaItem(track, item)
 
                 RPR_UpdateArrange()
+
+with open(metadata_path, mode="w", newline='', encoding="utf-8") as f:
+    writer = csv.writer(f)
+    for row in metadata:
+        writer.writerow(row)

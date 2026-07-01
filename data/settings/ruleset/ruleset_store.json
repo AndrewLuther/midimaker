@@ -1,0 +1,90 @@
+{
+    "songs_per_subset": 1,
+    "structure_subsets": [
+
+        {
+            "id": "atonal_non-quantized",
+            "short_id": "anq"
+        }, 
+        {
+            "id": "atonal_quantized",
+            "short_id": "aq"
+        },
+        {
+            "id": "tonal_non-quantized",
+            "short_id": "tnq"
+        },
+        {
+            "id": "tonal_quantized",
+            "short_id": "tq"
+        }
+    ],
+
+    "param_subsets": [
+        {
+            "id": "note_density",
+            "short_id": "nd"
+        },
+        {
+            "id": "note_length",
+            "short_id": "nl"
+        },
+        {
+            "id": "note_velocity",
+            "short_id": "nv"
+        },
+        {
+            "id": "pitch_range",
+            "short_id": "pr"
+        }
+    ],
+
+    "effects": {
+        "reverb": [
+            {
+                "id": "reverb-1",
+                "room_size": 0.25
+            },
+            {
+                "id": "reverb-2",
+                "room_size": 0.5
+            },
+            {
+                "id": "reverb-3",
+                "room_size": 0.75
+            },
+            {
+                "id": "reverb-4",
+                "room_size": 1.00
+            }
+        ],
+
+        "noise": [
+            {
+                "id": "noise-1", 
+                "snr_db": -6
+            },
+            {
+                "id": "noise-2",
+                "snr_db": 0
+            },
+            {
+                "id": "noise-3",
+                "snr_db": 6
+            },
+            {
+                "id": "noise-4",
+                "snr_db": 12
+            },
+            {
+                "id": "noise-5",
+                "snr_db": 18
+            },
+            {
+                "id": "noise-6",
+                "snr_db": 24
+            }   
+        ]
+    }
+
+}
