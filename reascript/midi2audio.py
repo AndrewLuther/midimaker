@@ -5,7 +5,7 @@ import csv
 
 dataset_dir = "C:\\Git\\midimaker\\data\\output\\ruleset_dataset"
 metadata_path = os.path.join(dataset_dir, "metadata.csv")
-metadata = [["subset", "filepath", "labelpath"]]
+metadata = [["audio_subset", "midi_subset", "structure_subset", "filepath", "labelpath", "fileinfopath"]]
 
 vst_presets = [
     {
@@ -22,6 +22,16 @@ vst_presets = [
         "vst_name": "VST3i: ARIA Player (Garritan)",
         "preset_name": "concert",
         "dry": False
+    },
+    {
+        "vst_name": "VST3i: Pianoteq 9 (Modartt)",
+        "preset_name": "bechstein",
+        "dry": False
+    },
+    {
+        "vst_name": "VST3i: Pianoteq 9 (Modartt)",
+        "preset_name": "steinway",
+        "dry": False
     }
 ]
 
@@ -37,12 +47,12 @@ for vst_preset in vst_presets:
 
     midi_dir = os.path.join(dataset_dir, "midi")
     if vst_preset["dry"]:
-        subset = "dry"
-        audio_dir = os.path.join(dataset_dir, "audio", subset)
+        audio_subset = "dry"
+        audio_dir = os.path.join(dataset_dir, "audio", audio_subset)
         
     else:
-        subset = f"vst-{i}"
-        audio_dir = os.path.join(dataset_dir, "audio", "vst", subset)
+        audio_subset = f"vst-{i}"
+        audio_dir = os.path.join(dataset_dir, "audio", "vst", audio_subset)
         i += 1
 
     for subfolder in os.listdir(midi_dir):
@@ -55,7 +65,9 @@ for vst_preset in vst_presets:
                 audio_filename = f"{base_filename}.wav"
                 audio_path = os.path.join(audio_dir, subfolder, subsubfolder)
 
-                metadata.append([subset, os.path.join(os.path.relpath(audio_path, dataset_dir), audio_filename), os.path.relpath(midi_filepath, dataset_dir)])
+                fileinfopath = os.path.join("midi_file_info", f"{base_filename}.json")
+
+                metadata.append([audio_subset, subsubfolder, subfolder, os.path.join(os.path.relpath(audio_path, dataset_dir), audio_filename), os.path.relpath(midi_filepath, dataset_dir), fileinfopath])
 
                 RPR_SetEditCurPos(0, True, False)
 

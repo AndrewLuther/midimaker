@@ -5,6 +5,18 @@
         {
             "id": "atonal_non-quantized",
             "short_id": "anq"
+        }, 
+        {
+            "id": "atonal_quantized",
+            "short_id": "aq"
+        },
+        {
+            "id": "tonal_non-quantized",
+            "short_id": "tnq"
+        },
+        {
+            "id": "tonal_quantized",
+            "short_id": "tq"
         }
     ],
 
@@ -16,6 +28,14 @@
         {
             "id": "note_length",
             "short_id": "nl"
+        },
+                {
+            "id": "note_velocity",
+            "short_id": "nv"
+        },
+        {
+            "id": "pitch_range",
+            "short_id": "pr"
         }
     ],
 
