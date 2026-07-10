@@ -1,5 +1,5 @@
 {
-    "songs_per_subset": 1,
+    "songs_per_subset": 10,
     "structure_subsets": [
 
         {
@@ -37,30 +37,6 @@
             "id": "pitch_range",
             "short_id": "pr"
         }
-    ],
-
-    "effects": {
-        "reverb": [
-            {
-                "id": "reverb-1",
-                "room_size": 0.25
-            },
-            {
-                "id": "reverb-4",
-                "room_size": 1.00
-            }
-        ],
-
-        "noise": [
-            {
-                "id": "noise-1", 
-                "snr_db": -6
-            },
-            {
-                "id": "noise-6",
-                "snr_db": 24
-            }   
-        ]
-    }
+    ]
 
 }

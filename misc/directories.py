@@ -34,3 +34,6 @@ class Directories():
 
     RULESET_DRY = os.path.join(RULESET_AUDIO_OUTPUT, "dry")
     RULESET_REVERB = os.path.join(RULESET_AUDIO_OUTPUT, "reverb")
+
+
+    RULESET_BACKUPS = os.path.join(DATA_OUTPUT, "ruleset_backups")

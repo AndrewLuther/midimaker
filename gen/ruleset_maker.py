@@ -5,6 +5,11 @@ from gen.midi_generator import MidiGenerator
 import os
 import json
 import warnings
+import random
+import sys
+from datetime import datetime
+import subprocess
+import shutil
 
 from pedalboard.io import AudioFile
 from pedalboard import Pedalboard, Reverb, Gain, Limiter
@@ -14,8 +19,14 @@ class RulesetMaker():
     def __init__(self):
         self.ruleset_params = Util.load_json_into_dict(Directories.RULESET_PARAMS)
 
-    def create_ruleset(self, output_path=Directories.RULESET_OUTPUT):
+    def create_ruleset(self, output_path=Directories.RULESET_OUTPUT, random_seed=None):
+        self._copy_current_ruleset_into_backups(output_path)
         Util.delete_files_in_dir(output_path)
+
+        # set the seed for random events
+        if random_seed == None:
+            random_seed = random.randrange(sys.maxsize)
+        random.seed(random_seed)
 
         # Create MIDI data
         midi_output_path = os.path.join(output_path, "midi")
@@ -23,6 +34,29 @@ class RulesetMaker():
             for param_subset_params in self.ruleset_params["param_subsets"]:
 
                 self._create_subset(midi_output_path, structure_subset_params, param_subset_params)
+
+        ruleset_creation_data = {
+            "random_seed": random_seed,
+            "date_created": str(datetime.now()),
+            "ruleset_params": self.ruleset_params,
+            "git_commit_id": self.get_git_revision_short_hash()
+        }
+
+        with open(os.path.join(output_path, "ruleset_creation_data.json"), "w") as f:
+            json.dump(ruleset_creation_data, f, indent=2)
+
+    def _copy_current_ruleset_into_backups(self, output_path=Directories.RULESET_OUTPUT):
+
+        timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
+        destination = os.path.join(Directories.RULESET_BACKUPS, timestamp)
+
+        shutil.copytree(output_path, destination)
+
+
+
+    # https://stackoverflow.com/questions/14989858/get-the-current-git-hash-in-a-python-script
+    def get_git_revision_short_hash(self) -> str:
+        return subprocess.check_output(['git', 'rev-parse', '--short', 'HEAD']).decode('ascii').strip()
 
     def _create_subset(self, output_path, structure_subset_params, param_subset_params):
         config_filepath = os.path.join(Directories.RULESET_CONFIGS, structure_subset_params["id"] + ".yaml")
