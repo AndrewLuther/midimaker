@@ -13,26 +13,26 @@ vst_presets = [
         "preset_name": "salamander",
         "dry": True
     },
-    {
-        "vst_name": "VST3i: ARIA Player (Garritan)",
-        "preset_name": "steinway",
-        "dry": False
-    },
-    {
-        "vst_name": "VST3i: ARIA Player (Garritan)",
-        "preset_name": "concert",
-        "dry": False
-    },
-    {
-        "vst_name": "VST3i: Pianoteq 9 (Modartt)",
-        "preset_name": "bechstein",
-        "dry": False
-    },
-    {
-        "vst_name": "VST3i: Pianoteq 9 (Modartt)",
-        "preset_name": "steinway",
-        "dry": False
-    }
+    # {
+    #     "vst_name": "VST3i: ARIA Player (Garritan)",
+    #     "preset_name": "steinway",
+    #     "dry": False
+    # },
+    # {
+    #     "vst_name": "VST3i: ARIA Player (Garritan)",
+    #     "preset_name": "concert",
+    #     "dry": False
+    # },
+    # {
+    #     "vst_name": "VST3i: Pianoteq 9 (Modartt)",
+    #     "preset_name": "bechstein",
+    #     "dry": False
+    # },
+    # {
+    #     "vst_name": "VST3i: Pianoteq 9 (Modartt)",
+    #     "preset_name": "steinway",
+    #     "dry": False
+    # }
 ]
 
 i = 1
@@ -55,11 +55,14 @@ for vst_preset in vst_presets:
         audio_dir = os.path.join(dataset_dir, "audio", "vst", audio_subset)
         i += 1
 
+    limit = 100000
+    j = 0
     for subfolder in os.listdir(midi_dir):
         subdir = os.path.join(midi_dir, subfolder)
         for subsubfolder in os.listdir(subdir):
             subsubdirectory = os.path.join(subdir, subsubfolder)
             for filename in os.listdir(subsubdirectory):
+                if j == limit: break
                 midi_filepath = os.path.join(subsubdirectory, filename)
                 base_filename = filename.split(".")[0]
                 audio_filename = f"{base_filename}.wav"
@@ -83,6 +86,7 @@ for vst_preset in vst_presets:
                 RPR_DeleteTrackMediaItem(track, item)
 
                 RPR_UpdateArrange()
+                j += 1
 
 with open(metadata_path, mode="w", newline='', encoding="utf-8") as f:
     writer = csv.writer(f)

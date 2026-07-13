@@ -58,7 +58,7 @@ class MidiGenerator():
             "note_velocity_range": song.note_velocity_range,
             "min_vel" : min(velocities),
             "max_vel" : max(velocities),
-            "pitch_range" : -1, #TODO
+            "pitch_range" : song.pitch_range,
             "min_pitch": min(pitches),
             "max_pitch": max(pitches),
             "note_duration_range": song.note_duration_range,
