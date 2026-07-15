@@ -22,20 +22,8 @@
 
     "param_subsets": [
         {
-            "id": "note_density",
-            "short_id": "nd"
-        },
-        {
-            "id": "note_length",
-            "short_id": "nl"
-        },
-                {
-            "id": "note_velocity",
-            "short_id": "nv"
-        },
-        {
-            "id": "pitch_range",
-            "short_id": "pr"
+            "id": "basic",
+            "short_id": "b"
         }
     ]
 
