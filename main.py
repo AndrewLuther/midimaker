@@ -21,6 +21,7 @@ def generate_ruleset_audio_subsets():
 
 
 if __name__ == "__main__":
-    generate_ruleset()
+    #generate_ruleset()
+    generate_ruleset_audio_subsets()
     #generate_dataset()
     #generate_ruleset_audio_subsets()

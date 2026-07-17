@@ -10,6 +10,7 @@ import sys
 from datetime import datetime
 import subprocess
 import shutil
+import csv
 
 from pedalboard.io import AudioFile
 from pedalboard import Pedalboard, Reverb, Gain, Limiter
@@ -86,6 +87,9 @@ class RulesetMaker():
     # Make sure to render the dry subset before running this
     def _create_effect_subsets(self):
         effect_settings:dict = self.ruleset_params["effects"]
+
+        metadata = []
+
         for id in effect_settings.keys():
             print(f"Creating {id} effect subset ... ")
             for effect_setting in effect_settings[id]:
@@ -101,6 +105,11 @@ class RulesetMaker():
                             wet_filepath = os.path.join(output_dir, subfolder, subsubfolder, filename)
 
                             os.makedirs(os.path.join(output_dir, subfolder, subsubfolder), exist_ok=True)
+                            filepath = os.path.relpath(wet_filepath, Directories.RULESET_OUTPUT)
+                            labelpath = os.path.join("midi", subfolder, subsubfolder, os.path.splitext(filename)[0] + ".mid")
+                            fileinfopath = os.path.join("midi_file_info", os.path.splitext(filename)[0] + ".json")
+                            metadata_row = [effect_setting["id"], subsubfolder, subfolder, filepath, labelpath, fileinfopath]
+                            metadata.append(metadata_row)
                             
                             if id == "reverb":
                                 self._add_reverb(dry_filepath, wet_filepath, effect_setting["room_size"])
@@ -109,6 +118,13 @@ class RulesetMaker():
                             else:
                                 warnings.warn(f"Effect type {id} has not been implemented.", stacklevel=2)
                                 return
+
+        # update the metadata file
+        metadata_path = os.path.join(Directories.RULESET_OUTPUT, "metadata.csv")
+        with open(metadata_path, mode="a", newline='', encoding="utf-8") as f:
+            writer = csv.writer(f)
+            for row in metadata:
+                writer.writerow(row)
 
     def _add_reverb(self, dry_filepath, wet_filepath, room_size):
         with AudioFile(dry_filepath) as f:
