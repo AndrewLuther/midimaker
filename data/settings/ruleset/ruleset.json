@@ -1,5 +1,5 @@
 {
-    "songs_per_subset": 40,
+    "songs_per_subset": 1,
     "structure_subsets": [
 
         {
@@ -28,22 +28,11 @@
     ],
 
     "effects": {
-        "reverb": [
+
+        "noise": [
             {
-                "id": "reverb-1",
-                "room_size": 0.25
-            },
-            {
-                "id": "reverb-2",
-                "room_size": 0.5
-            },
-            {
-                "id": "reverb-3",
-                "room_size": 0.75
-            },
-            {
-                "id": "reverb-4",
-                "room_size": 1.00
+                "id": "noise-1", 
+                "snr_db": -6
             }
         ]
     }
