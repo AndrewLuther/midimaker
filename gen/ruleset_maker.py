@@ -139,7 +139,7 @@ class RulesetMaker():
         with AudioFile(wet_filepath, "w", f.samplerate, f.num_channels) as o:
             o.write(effected)
 
-    def _add_noise(self, dry_filepath, wet_filepath, snr_db, noise_path=os.path.join(Directories.NOISE_FILES, "wind_rain_mono.wav")):
+    def _add_noise(self, dry_filepath, wet_filepath, snr_db, noise_path=os.path.join(Directories.NOISE_FILES, "wind_rain_mono_short.wav")):
         audio, sr = librosa.load(dry_filepath, sr=None, mono=True)
         augment = Compose([
             AddBackgroundNoise(noise_path, p=1.0, min_snr_db=snr_db, max_snr_db=snr_db)

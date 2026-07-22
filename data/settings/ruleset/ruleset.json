@@ -1,5 +1,5 @@
 {
-    "songs_per_subset": 1,
+    "songs_per_subset": 40,
     "structure_subsets": [
 
         {
@@ -32,8 +32,28 @@
         "noise": [
             {
                 "id": "noise-1", 
+                "snr_db": 24
+            },
+            {
+                "id": "noise-2",
+                "snr_db": 18
+            },
+            {
+                "id": "noise-3",
+                "snr_db": 12
+            },
+            {
+                "id": "noise-4",
+                "snr_db": 6
+            },
+            {
+                "id": "noise-5",
+                "snr_db": 0
+            },
+            {
+                "id": "noise-6",
                 "snr_db": -6
-            }
+            }   
         ]
     }
 
