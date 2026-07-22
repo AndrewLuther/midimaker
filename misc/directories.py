@@ -18,6 +18,7 @@ class Directories():
     DATA_OUTPUT = os.path.join(DATA, "output")
     DATASET_OUTPUT = os.path.join(DATA_OUTPUT, "gen_dataset")
 
+    NOISE_FILES = os.path.join(DATA, "noise")
 
     # Ruleset Creation
 

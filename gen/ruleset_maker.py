@@ -15,6 +15,10 @@ import csv
 from pedalboard.io import AudioFile
 from pedalboard import Pedalboard, Reverb, Gain, Limiter
 import numpy as np
+import librosa
+from audiomentations import Compose, AddBackgroundNoise, AddGaussianNoise
+import soundfile as sf
+
 
 class RulesetMaker():
     def __init__(self):
@@ -135,18 +139,13 @@ class RulesetMaker():
         with AudioFile(wet_filepath, "w", f.samplerate, f.num_channels) as o:
             o.write(effected)
 
-    def _add_noise(self, dry_filepath, wet_filepath, snr_db):
-        with AudioFile(dry_filepath) as f:
-            sr = f.samplerate
-            audio = f.read(f.frames)
+    def _add_noise(self, dry_filepath, wet_filepath, snr_db, noise_path=os.path.join(Directories.NOISE_FILES, "wind_rain_mono.wav")):
+        audio, sr = librosa.load(dry_filepath, sr=None, mono=True)
+        augment = Compose([
+            AddBackgroundNoise(noise_path, p=1.0, min_snr_db=snr_db, max_snr_db=snr_db)
+        ])
 
-        noise = np.random.normal(0, 1, size=audio.shape)
-
-        alpha = np.sqrt((np.sum(audio**2) / np.sum(noise**2)) * 10 ** (-1 * snr_db / 10))
-        output = np.clip(audio + alpha*noise, -1, 1) # TODO do I clip here? Don't understand this stuff super well
-
-        with AudioFile(wet_filepath, "w", sr, 2) as o:
-            np_output = np.array(output)
-            o.write(np_output)
+        augmented_audio = augment(samples=audio, sample_rate=sr)
+        sf.write(wet_filepath, augmented_audio, sr)
 
 
