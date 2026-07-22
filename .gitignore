@@ -1,6 +1,7 @@
 # Project specific
 data/output/
 data/soundfonts/
+test/noise
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
