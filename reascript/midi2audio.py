@@ -13,27 +13,30 @@ vst_presets = [
         "preset_name": "salamander",
         "dry": True
     },
-    # {
-    #     "vst_name": "VST3i: ARIA Player (Garritan)",
-    #     "preset_name": "steinway",
-    #     "dry": False
-    # },
-    # {
-    #     "vst_name": "VST3i: ARIA Player (Garritan)",
-    #     "preset_name": "concert",
-    #     "dry": False
-    # },
-    # {
-    #     "vst_name": "VST3i: Pianoteq 9 (Modartt)",
-    #     "preset_name": "bechstein",
-    #     "dry": False
-    # },
-    # {
-    #     "vst_name": "VST3i: Pianoteq 9 (Modartt)",
-    #     "preset_name": "steinway",
-    #     "dry": False
-    # }
+    {
+        "vst_name": "VST3i: ARIA Player (Garritan)",
+        "preset_name": "steinway",
+        "dry": False
+    },
+    {
+        "vst_name": "VST3i: ARIA Player (Garritan)",
+        "preset_name": "concert",
+        "dry": False
+    },
+    {
+        "vst_name": "VST3i: Pianoteq 9 (Modartt)",
+        "preset_name": "bechstein",
+        "dry": False
+    },
+    {
+        "vst_name": "VST3i: Pianoteq 9 (Modartt)",
+        "preset_name": "steinway",
+        "dry": False
+    }
 ]
+
+basic_only = True
+limit = 10000000
 
 i = 1
 
@@ -55,11 +58,12 @@ for vst_preset in vst_presets:
         audio_dir = os.path.join(dataset_dir, "audio", "vst", audio_subset)
         i += 1
 
-    limit = 100000
+    
     j = 0
-    for subfolder in os.listdir(midi_dir):
+    for subfolder in os.listdir(midi_dir): # structure subset
         subdir = os.path.join(midi_dir, subfolder)
-        for subsubfolder in os.listdir(subdir):
+        for subsubfolder in os.listdir(subdir): # notelevel subset
+            if basic_only and subsubfolder != "basic": continue
             subsubdirectory = os.path.join(subdir, subsubfolder)
             for filename in os.listdir(subsubdirectory):
                 if j == limit: break

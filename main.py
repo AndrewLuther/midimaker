@@ -12,7 +12,7 @@ def generate_dataset():
 
 def generate_ruleset():
     rm = RulesetMaker()
-    rm.create_ruleset()
+    rm.create_ruleset(random_seed=8207315251559384665)
 
 def generate_ruleset_audio_subsets():
     rm = RulesetMaker()
@@ -21,5 +21,5 @@ def generate_ruleset_audio_subsets():
 
 
 if __name__ == "__main__":
-    #generate_ruleset()
-    generate_ruleset_audio_subsets()
+    generate_ruleset()
+    #generate_ruleset_audio_subsets()

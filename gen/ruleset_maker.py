@@ -89,7 +89,7 @@ class RulesetMaker():
                 json.dump(file_info, fp, indent=2)
 
     # Make sure to render the dry subset before running this
-    def _create_effect_subsets(self):
+    def _create_effect_subsets(self, basic_only=True):
         effect_settings:dict = self.ruleset_params["effects"]
 
         metadata = []
@@ -103,6 +103,7 @@ class RulesetMaker():
                 for subfolder in os.listdir(Directories.RULESET_DRY):
                     subdir = os.path.join(Directories.RULESET_DRY, subfolder)
                     for subsubfolder in os.listdir(subdir):
+                        if basic_only and subsubfolder != "basic": continue
                         subsubdirectory = os.path.join(subdir, subsubfolder)
                         for filename in os.listdir(subsubdirectory):
                             dry_filepath = os.path.join(subsubdirectory, filename)

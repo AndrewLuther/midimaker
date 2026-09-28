@@ -1,5 +1,5 @@
 {
-    "songs_per_subset": 1,
+    "songs_per_subset": 40,
     "structure_subsets": [
 
         {
@@ -22,6 +22,10 @@
 
     "param_subsets": [
         {
+            "id": "basic",
+            "short_id": "b"
+        },
+        {
             "id": "note_density",
             "short_id": "nd"
         },
@@ -43,18 +47,22 @@
         "reverb": [
             {
                 "id": "reverb-1",
-                "room_size": 0.25
+                "room_size": 0.20
             },
             {
                 "id": "reverb-2",
-                "room_size": 0.5
+                "room_size": 0.40
             },
             {
                 "id": "reverb-3",
-                "room_size": 0.75
+                "room_size": 0.60
             },
             {
                 "id": "reverb-4",
+                "room_size": 0.80
+            },
+            {
+                "id": "reverb-5",
                 "room_size": 1.00
             }
         ],
@@ -62,29 +70,30 @@
         "noise": [
             {
                 "id": "noise-1", 
-                "snr_db": -6
+                "snr_db": 24
             },
             {
                 "id": "noise-2",
-                "snr_db": 0
-            },
-            {
-                "id": "noise-3",
-                "snr_db": 6
-            },
-            {
-                "id": "noise-4",
-                "snr_db": 12
-            },
-            {
-                "id": "noise-5",
                 "snr_db": 18
             },
             {
+                "id": "noise-3",
+                "snr_db": 12
+            },
+            {
+                "id": "noise-4",
+                "snr_db": 6
+            },
+            {
+                "id": "noise-5",
+                "snr_db": 0
+            },
+            {
                 "id": "noise-6",
-                "snr_db": 24
+                "snr_db": -6
             }   
         ]
     }
+
 
 }
