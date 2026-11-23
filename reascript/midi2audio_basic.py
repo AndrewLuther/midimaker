@@ -57,7 +57,7 @@ for vst_preset in vst_presets:
 
     RPR_GetSetProjectInfo_String(0, "RENDER_PATTERN", audio_filename, True)
 
-    RPR_GetSetProjectInfo(0, "RENDER_CHANNELS", 1, True) # render in mono
+    #RPR_GetSetProjectInfo(0, "RENDER_CHANNELS", 1, True) # render in mono
 
     RPR_Main_OnCommand(41824, 0) # render
 
