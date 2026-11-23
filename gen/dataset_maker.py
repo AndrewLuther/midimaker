@@ -20,11 +20,11 @@ from audiomentations import Compose, AddBackgroundNoise, AddGaussianNoise
 import soundfile as sf
 
 
-class RulesetMaker():
+class MidiMaker():
     def __init__(self):
-        self.ruleset_params = Util.load_json_into_dict(Directories.RULESET_PARAMS)
+        self.dataset = Util.load_json_into_dict(Directories.DATASET_PARAMS)
 
-    def create_ruleset(self, output_path=Directories.RULESET_OUTPUT, random_seed=None):
+    def create_dataset(self, output_path=Directories.DATASET_OUTPUT, random_seed=None):
         self._copy_current_ruleset_into_backups(output_path)
         Util.delete_files_in_dir(output_path)
 
@@ -35,73 +35,67 @@ class RulesetMaker():
 
         # Create MIDI data
         midi_output_path = os.path.join(output_path, "midi")
-        for structure_subset_params in self.ruleset_params["structure_subsets"]:
-            for param_subset_params in self.ruleset_params["param_subsets"]:
+        for structure_subset_params in self.dataset["structure_subsets"]:
+            for param_subset_params in self.dataset["param_subsets"]:
 
                 self._create_subset(midi_output_path, structure_subset_params, param_subset_params)
 
         ruleset_creation_data = {
             "random_seed": random_seed,
             "date_created": str(datetime.now()),
-            "ruleset_params": self.ruleset_params,
+            "ruleset_params": self.dataset,
             "git_commit_id": self.get_git_revision_short_hash()
         }
 
         with open(os.path.join(output_path, "ruleset_creation_data.json"), "w") as f:
             json.dump(ruleset_creation_data, f, indent=2)
 
-    def _copy_current_ruleset_into_backups(self, output_path=Directories.RULESET_OUTPUT):
+    def _copy_current_ruleset_into_backups(self, output_path=Directories.DATASET_OUTPUT):
 
         timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-        destination = os.path.join(Directories.RULESET_BACKUPS, timestamp)
+        destination = os.path.join(Directories.DATASET_BACKUPS, timestamp)
 
         shutil.copytree(output_path, destination)
-
-
 
     # https://stackoverflow.com/questions/14989858/get-the-current-git-hash-in-a-python-script
     def get_git_revision_short_hash(self) -> str:
         return subprocess.check_output(['git', 'rev-parse', '--short', 'HEAD']).decode('ascii').strip()
 
     def _create_subset(self, output_path, structure_subset_params, param_subset_params):
-        config_filepath = os.path.join(Directories.RULESET_CONFIGS, structure_subset_params["id"] + ".yaml")
-        delib_param_filepath = os.path.join(Directories.RULESET_DELIB_PARAMS, param_subset_params["id"] + ".json")
-
-        print(config_filepath)
-        print(delib_param_filepath)
+        config_filepath = os.path.join(Directories.DATASET_CONFIGS, structure_subset_params["id"] + ".yaml")
+        delib_param_filepath = os.path.join(Directories.DATASET_DELIB_PARAMS, param_subset_params["id"] + ".json")
 
         file_output_path = os.path.join(output_path, structure_subset_params["id"])
         file_output_path = os.path.join(file_output_path, param_subset_params["id"])
 
-
         os.makedirs(file_output_path, exist_ok=True)
-        os.makedirs(Directories.RULESET_MIDI_FILE_INFO, exist_ok=True)
+        os.makedirs(Directories.DATASET_MIDI_FILE_INFO, exist_ok=True)
         midi_generator = MidiGenerator(config_filepath, delib_param_filepath)
-        for i in range(self.ruleset_params["songs_per_subset"]):
+        for i in range(self.dataset["songs_per_subset"]):
             filename_base = f"{structure_subset_params["short_id"]}_{param_subset_params["short_id"]}_{i}"
             midi_filename = f"{filename_base}.mid"
             midi_filepath = os.path.join(file_output_path, midi_filename)
-            file_info = midi_generator.create_midi_file(midi_filepath, i, self.ruleset_params["songs_per_subset"])
+            file_info = midi_generator.create_midi_file(midi_filepath, i, self.dataset["songs_per_subset"])
             file_info_filename = f"{filename_base}.json"
-            file_info_filepath = os.path.join(Directories.RULESET_MIDI_FILE_INFO, file_info_filename)
+            file_info_filepath = os.path.join(Directories.DATASET_MIDI_FILE_INFO, file_info_filename)
 
             with open(file_info_filepath, "w") as fp:
                 json.dump(file_info, fp, indent=2)
 
     # Make sure to render the dry subset before running this
     def _create_effect_subsets(self, basic_only=True):
-        effect_settings:dict = self.ruleset_params["effects"]
+        effect_settings:dict = self.dataset["effects"]
 
         metadata = []
 
         for id in effect_settings.keys():
             print(f"Creating {id} effect subset ... ")
             for effect_setting in effect_settings[id]:
-                output_dir = os.path.join(Directories.RULESET_AUDIO_OUTPUT, id, effect_setting["id"])
+                output_dir = os.path.join(Directories.DATASET_AUDIO_OUTPUT, id, effect_setting["id"])
                 print(f"     subfolder: {effect_setting["id"]}")
                 Util.delete_files_in_dir(output_dir)
-                for subfolder in os.listdir(Directories.RULESET_DRY):
-                    subdir = os.path.join(Directories.RULESET_DRY, subfolder)
+                for subfolder in os.listdir(Directories.DATASET_DRY):
+                    subdir = os.path.join(Directories.DATASET_DRY, subfolder)
                     for subsubfolder in os.listdir(subdir):
                         if basic_only and subsubfolder != "basic": continue
                         subsubdirectory = os.path.join(subdir, subsubfolder)
@@ -110,7 +104,7 @@ class RulesetMaker():
                             wet_filepath = os.path.join(output_dir, subfolder, subsubfolder, filename)
 
                             os.makedirs(os.path.join(output_dir, subfolder, subsubfolder), exist_ok=True)
-                            filepath = os.path.relpath(wet_filepath, Directories.RULESET_OUTPUT)
+                            filepath = os.path.relpath(wet_filepath, Directories.DATASET_OUTPUT)
                             labelpath = os.path.join("midi", subfolder, subsubfolder, os.path.splitext(filename)[0] + ".mid")
                             fileinfopath = os.path.join("midi_file_info", os.path.splitext(filename)[0] + ".json")
                             metadata_row = [effect_setting["id"], subsubfolder, subfolder, filepath, labelpath, fileinfopath]
@@ -125,7 +119,7 @@ class RulesetMaker():
                                 return
 
         # update the metadata file
-        metadata_path = os.path.join(Directories.RULESET_OUTPUT, "metadata.csv")
+        metadata_path = os.path.join(Directories.DATASET_OUTPUT, "metadata.csv")
         with open(metadata_path, mode="a", newline='', encoding="utf-8") as f:
             writer = csv.writer(f)
             for row in metadata:

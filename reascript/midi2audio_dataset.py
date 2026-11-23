@@ -3,7 +3,7 @@ from pathlib import Path
 import datetime
 import csv
 
-dataset_dir = "C:\\Git\\midimaker\\data\\output\\ruleset_dataset"
+dataset_dir = "C:\\Git\\midimaker\\data\\output\\dataset"
 metadata_path = os.path.join(dataset_dir, "metadata.csv")
 metadata = [["audio_subset", "midi_subset", "structure_subset", "filepath", "labelpath", "fileinfopath"]]
 

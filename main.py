@@ -1,25 +1,14 @@
 
-import pandas as pd
-from gen.dataset_generator import DatasetGenerator
-from gen.ruleset_maker import RulesetMaker
-from misc.directories import Directories
+from gen.dataset_maker import MidiMaker
 
-def generate_dataset():
-    print("Creating Dataset...")
-    dataset_gen = DatasetGenerator()
-    dataset_gen.create_dataset(Directories.DATASET_OUTPUT)
+def generate_dataset_midi():
+    mm = MidiMaker()
+    mm.create_dataset(random_seed=8207315251559384665)
 
-
-def generate_ruleset():
-    rm = RulesetMaker()
-    rm.create_ruleset(random_seed=8207315251559384665)
-
-def generate_ruleset_audio_subsets():
-    rm = RulesetMaker()
-    rm._create_effect_subsets()
-
-
+def generate_dataset_audio():
+    mm = MidiMaker()
+    mm._create_effect_subsets()
 
 if __name__ == "__main__":
-    generate_ruleset()
-    #generate_ruleset_audio_subsets()
+    generate_dataset_midi()
+    #generate_dataset_audio()

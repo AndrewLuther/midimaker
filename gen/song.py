@@ -110,7 +110,6 @@ class Song():
             if self.pitch_config.randomize_key:
                 # shift to be applied to all pitches to randomly change the key of the song
                 self.key_shift = random.randint(0, 11)
-                #print(f"key shift is {self.key_shift}")
             else:
                 self.key_shift = 0
 
