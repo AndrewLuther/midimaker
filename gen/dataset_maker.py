@@ -83,7 +83,8 @@ class MidiMaker():
                 json.dump(file_info, fp, indent=2)
 
     # Make sure to render the dry subset before running this
-    def _create_effect_subsets(self, basic_only=True):
+    def _create_effect_subsets(self):
+        basic_only = self.dataset["effect_basic_only"]
         effect_settings:dict = self.dataset["effects"]
 
         metadata = []

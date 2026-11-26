@@ -1,5 +1,6 @@
 {
     "songs_per_subset": 1,
+    "effect_basic_only":true,
     "structure_subsets": [
 
         {
@@ -44,8 +45,93 @@
     ],
 
     "effects": {
-        
-    }
+        "reverb": [
+            {
+                "id": "reverb-1",
+                "room_size": 0.20
+            },
+            {
+                "id": "reverb-2",
+                "room_size": 0.40
+            },
+            {
+                "id": "reverb-3",
+                "room_size": 0.60
+            },
+            {
+                "id": "reverb-4",
+                "room_size": 0.80
+            },
+            {
+                "id": "reverb-5",
+                "room_size": 1.00
+            }
+        ],
 
+        "noise": [
+            {
+                "id": "noise-1", 
+                "snr_db": 24
+            },
+            {
+                "id": "noise-2",
+                "snr_db": 18
+            },
+            {
+                "id": "noise-3",
+                "snr_db": 12
+            },
+            {
+                "id": "noise-4",
+                "snr_db": 6
+            },
+            {
+                "id": "noise-5",
+                "snr_db": 0
+            },
+            {
+                "id": "noise-6",
+                "snr_db": -6
+            }   
+        ]
+    },
+
+    "vst_subsets": [
+        {
+            "vst_name": "VST3i: sforzando (Plogue Art et Technologie, Inc)",
+            "preset_name": "salamander",
+            "dry": true,
+            "id": "salamander",
+            "basic_only": false
+        },
+        {
+            "vst_name": "VST3i: ARIA Player (Garritan)",
+            "preset_name": "steinway",
+            "dry": false,
+            "id": "garritan_steinway",
+            "basic_only": true
+        },
+        {
+            "vst_name": "VST3i: ARIA Player (Garritan)",
+            "preset_name": "concert",
+            "dry": false,
+            "id": "garritan_concert",
+            "basic_only": true
+        },
+        {
+            "vst_name": "VST3i: Pianoteq 9 (Modartt)",
+            "preset_name": "bechstein",
+            "dry": false,
+            "id": "modartt_bechstein",
+            "basic_only": true
+        },
+        {
+            "vst_name": "VST3i: Pianoteq 9 (Modartt)",
+            "preset_name": "steinway",
+            "dry": false,
+            "id": "modartt_steinway",
+            "basic_only": true
+        }
+    ]
 
 }

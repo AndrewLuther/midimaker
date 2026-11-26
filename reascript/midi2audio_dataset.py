@@ -2,40 +2,17 @@ import os
 from pathlib import Path
 import datetime
 import csv
+import json
 
 dataset_dir = "C:\\Git\\midimaker\\data\\output\\dataset"
+settings_path = "C:\\Git\\midimaker\\data\\settings\\dataset\\dataset.json"
 metadata_path = os.path.join(dataset_dir, "metadata.csv")
 metadata = [["audio_subset", "midi_subset", "structure_subset", "filepath", "labelpath", "fileinfopath"]]
 
-vst_presets = [
-    {
-        "vst_name": "VST3i: sforzando (Plogue Art et Technologie, Inc)",
-        "preset_name": "salamander",
-        "dry": True
-    },
-    {
-        "vst_name": "VST3i: ARIA Player (Garritan)",
-        "preset_name": "steinway",
-        "dry": False
-    },
-    {
-        "vst_name": "VST3i: ARIA Player (Garritan)",
-        "preset_name": "concert",
-        "dry": False
-    },
-    {
-        "vst_name": "VST3i: Pianoteq 9 (Modartt)",
-        "preset_name": "bechstein",
-        "dry": False
-    },
-    {
-        "vst_name": "VST3i: Pianoteq 9 (Modartt)",
-        "preset_name": "steinway",
-        "dry": False
-    }
-]
+with open(settings_path) as file:
+    data = json.load(file)
+    vst_presets = data["vst_subsets"]
 
-basic_only = True
 limit = 10000000
 
 i = 1
@@ -63,7 +40,7 @@ for vst_preset in vst_presets:
     for subfolder in os.listdir(midi_dir): # structure subset
         subdir = os.path.join(midi_dir, subfolder)
         for subsubfolder in os.listdir(subdir): # notelevel subset
-            if basic_only and subsubfolder != "basic": continue
+            if vst_preset["basic_only"] and subsubfolder != "basic": continue
             subsubdirectory = os.path.join(subdir, subsubfolder)
             for filename in os.listdir(subsubdirectory):
                 if j == limit: break
