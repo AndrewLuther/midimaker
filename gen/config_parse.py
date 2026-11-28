@@ -37,8 +37,6 @@ class PitchMelodyHarmony(BaseModel):
     harmony_range: Tuple[int, int]
     melody_range_subset: int
     harmony_range_subset: int
-    melody_note_subset: list[int]
-    harmony_note_subset: list[int]
     chords_in_melody: bool
     change_harmonies: bool
     harmony_measure_interval: int
@@ -64,7 +62,6 @@ class TimingMeasure(BaseModel):
 
 class Config(BaseModel):
     num_notes: Tuple[int, int]
-    note_length_precision: int
     
     note_duration: Tuple[float, float]
 

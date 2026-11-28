@@ -1,6 +1,5 @@
 ## general settings ##
 num_notes: [100, 300] # the number of notes that the system will ATTEMPT to create (may not create all notes if there isn't room based on pitch/timing settings)
-note_length_precision: 1 # number of decimal places following not length
 
 note_duration: [0.5, 2.0]
 
@@ -29,8 +28,6 @@ pitch_melody_harmony:
   harmony_range: [50, 69]
   melody_range_subset: 24 # what size range to choose from the overall range
   harmony_range_subset: 12 # what size range to choose from the overall range
-  melody_note_subset: [0, 2, 4, 7, 9, 11]
-  harmony_note_subset: [0, 4, 7]
   chords_in_melody: false # only can disable if timing is quantized
   change_harmonies: true # only can enable if timing is in timing_measure mode
   harmony_measure_interval: 2 # the number of measures that the harmony will change after

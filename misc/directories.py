@@ -7,9 +7,7 @@ class Directories():
     DATA = os.path.join(BASE, "data")
 
     SETTINGS = os.path.join(DATA, "settings")
-    DELIBERATE_PARAMS = os.path.join(SETTINGS, "deliberate_params.json")
     HARMONY_SETTINGS = os.path.join(SETTINGS, "harmonies.json")
-    CONFIG_FILE = os.path.join(SETTINGS, "config.yaml")
 
     DATA_OUTPUT = os.path.join(DATA, "output")
 

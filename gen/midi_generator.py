@@ -15,7 +15,7 @@ from gen.song import Song
 from gen.config_parse import PitchMode, TimingMode
 
 class MidiGenerator():
-    def __init__(self, config_path:str=Directories.CONFIG_FILE, delib_params_path:str=Directories.DELIBERATE_PARAMS):
+    def __init__(self, config_path, delib_params_path:str):
         self.delib_params = Util.load_json_into_dict(delib_params_path)
         self.config = load_config(str(config_path))
 

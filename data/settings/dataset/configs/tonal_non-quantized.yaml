@@ -1,6 +1,5 @@
 ## general settings ##
 num_notes: [100, 300] # the number of notes that the system will ATTEMPT to create (may not create all notes if there isn't room based on pitch/timing settings)
-note_length_precision: 1 # number of decimal places following note length
 
 note_duration: [0.5, 2.0]
 
