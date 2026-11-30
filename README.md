@@ -12,7 +12,7 @@ uv sync
 
 This will automatically create a virtual environment using the `pyproject.toml` and `uv.lock` files included in the project's main directory. Alternatively, set up your environment with your preferred package managemer by installing the dependencies listed in the `pyproject.toml` file.
 
-Additionally, if you would like to synthesize audio files for your dataset, you will need access to the [Reaper digital audio workstation](https://www.reaper.fm/) and a digital instrument (or multiple instruments). The [Salamander Grand Piano](https://github.com/sfzinstruments/SalamanderGrandPiano) SFZ instrument is a freely availible option. Keep in mind that this SFZ will require the use of the [Plogue sforzando sampler](https://www.plogue.com/products/sforzando.html).
+Additionally, if you would like to synthesize audio files for your dataset, you will need access to the [Reaper digital audio workstation](https://www.reaper.fm/) (DAW) and a digital instrument (or multiple instruments). The [Salamander Grand Piano](https://github.com/sfzinstruments/SalamanderGrandPiano) SFZ instrument is a freely availible option. Keep in mind that this SFZ will require the use of the [Plogue sforzando sampler](https://www.plogue.com/products/sforzando.html).
 
 ## Dataset Creation Steps
 
@@ -129,15 +129,19 @@ Any parameter that is described as a "range parameter" is a parameter that is a 
 
 ### [Note-level Feature Parameter Subset Configuration Files (data/settings/dataset/deliberate_params/)](data/settings/dataset/deliberate_params/)
 
+The properties of each note-level feature parameter subset is controlled by that subset's deliberate parameter file. Each of these configuration files has a `locked_params` and `explore_params` object parameter, which control how parameters are varied throughout the subset. Additionally, these files have a `sub_ranges` parameter, which determines how many subranges are used to explore range parameters that are assigned per-note (instead of per-song).
+
 | Parameter | Type | Description |
 | ------------------- | ---------- | ------------------------------------- |
-|`locked_params`| `obj/dict` | |
-|`explore_params`| `obj/dict` | |
+|`locked_params`| `obj/dict` | An object that sets values for parameters that would normally be range parameters, but should be intentionally set to a single value for the entire dataset. For example, as described above, `num_notes` is a range parameter that determines how many notes are in each song by randomly sampling from the given range. Putting `num_notes` in the `locked_params` object will mean all songs generated for the corresponding subset will instead use the singl value provided for `num_notes`, so all songs will have the same number of notes. |
+|`explore_params`| `obj/dict` | An object that defines which parameters should be explicitly explored throughout the subset, such that value for that parameter are equally distributed throughout the subset. How the parameter is explored depends on if that parameter is associated with a single value per song, or if that parameter is associated with a single value per note. For example, since `num_notes` is associated with a single value per song, including `num_notes` in the `explore_params` will mean that each song in the subset gets assigned a single value from the provided range, and the distance between the values will be equally spaced such that the first file will get the smallest value, the last file will get the largest file, and all other files will be given values in between with an equal distribution across the range. Since `note_duration` has a range of values for each song (the values are assigned per-note), MidiMaker will automatically create a subrange from the provided range, and assign subranges to each song such that the representation of each possible subrange is equally distributed. The number of subranges is controlled by the `sub_ranges` parameter. |
+|`sub_ranges`| `int` | The number of subranges for exploring range parameters that are assigned per-note. Note that this value must be a [triangular number](https://en.wikipedia.org/wiki/Triangular_number) (an output of n(n + 1) / 2, for integers n >= 1). Otherwise, the program will throw an exception.|
 
 ### [Harmony Configuration File (data/settings/harmonies.json)](data/settings/harmonies.json)
 
+The harmony configuration file contains a single `note_subsets` parameter, which is a list of objects with 2 list values: one for melody notes (labelled `melody`) and one for harmony notes (labelled `harmony`). This configuration file specifies which pitches may be used when any structure subset configuration file (see above) has it's `pitch_mode` parameter set to `melody_harmony`. All melody notes in a given measure will be restricted to the pitch classes defined by the `melody` parameter for that measure's generated harmony object, and all harmony notes in a given measure will be restricted to the pitch classes defined by the `harmony` parameter for that measure's generated harmony object. 
 
-<br>
+The first harmony defined is considered to be the tonic harmony for the purposes of the `start_and_end_on_tonic` parameter. Lists should include values between 0 and 11, where 0 may be thought of as the root of the song's key. All other number represent some number of semitones above the root. If the `randomize_key` parameter from any structure subset configuration file is set to false, 0 will always be C for songs in that subset, and all other integers will represent the corresponding number of semitones above C.
 
 ### 2. Create the MIDI portion of the dataset
 
@@ -147,4 +151,38 @@ Assuming you are using uv for package management, simply run the command:
 uv run create_midi.py
 ```
 
-to generate the MIDI portion of the dataset. The output will be in [data/output/dataset](data/output/dataset).
+to generate the MIDI portion of the dataset. The output will be in [data/output/dataset](data/output/dataset), and will be directly influenced by the parameters/configuration files defined in step 1. 
+
+### 3. Synthesize the initial Audio portion of the dataset (the Dry and VST subsets)
+
+Open the Reaper DAW and ensure that all of your instruments are properly configured. On an empty track, you should be able to click the "FX" button to view your VST3i plugins. The installation process for plugins is dependent on the instruments being used for your dataset. For each plugin being used for dataset creation, ensure that the presets for each plugin are present and named as they are listed in the `vst_subsets` parameter of the [main dataset configuration file](data/settings/dataset/dataset.json).
+
+Additionally, ensure that your rendering settings are properly configured according to the rendering settings you would like your audio files to have. For example, you may wish to set a specific Sample rate. The output directory and filenames will be handled by _MidiMaker_, and all audio files will be in mono thanks to the following line of code in the [`midi2audio_dataset.py`](reascript/midi2audio_dataset.py) file (you can comment this out if you want the audio to be in stereo):
+
+```
+RPR_GetSetProjectInfo(0, "RENDER_CHANNELS", 1, True)
+```
+
+Once you have confirmed that all plugins and presets are properly configured, remove any tracks present from the workspace, and, in the menu bar, navigate to:
+
+Actions -> Show action list...
+
+Find the action called "ReaScript: Run ReaScript (EEL2, Lua, or python)..." and select the [`midi2audio_dataset.py`](reascript/midi2audio_dataset.py) file included in this repository. This script will start automatically rendering each MIDI file in your dataset into the appropriate audio files according to your dataset configuration files. Additionally, a `metadata.csv` file will automatically be created in your dataset directory, which includes filepaths for every audio file in the dataset. Each entry also includes the corresponding MIDI files used to synthesize that audio file, and the names of the structure and note-level feature parameter subset that the MIDI file belongs to. This file may be useful for automated evaluation/experiment pipelines.
+
+### 4. Create the Audio effects portion of the dataset (Reverb and Noise subsets)
+
+Finally, create the audio effects subsets by running the following command (assuming you are using uv for package management):
+
+```bash
+uv run effect_subsets.py
+```
+
+After running this command, you should have a completed AMT dataset which may have multiple audio files for each generated MIDI file. These audio files may be different according to the instruments used to synthesize them, the amount of added reverb, or the amount of added noise.
+
+## Contact
+
+If you have any further questions about _MidiMaker_, you may consult my Master's thesis, ["Evaluating Robustness in State-of-the-Art Automatic Piano Music Transcription"](https://bil.eecs.yorku.ca/publications/) (specifically, Chapter 4), which provides context about my research and the development of this project.
+
+If you notice any problems with _MidiMaker_, or would like to contribute, feel free to contact me at andrewgluther (at) gmail.com and/or create a github issue.
+
+Thanks for checking out _MidiMaker_!

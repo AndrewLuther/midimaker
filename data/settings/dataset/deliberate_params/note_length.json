@@ -1,4 +1,5 @@
 {
+    "sub_ranges": 15,
     "locked_params" : {
         "timing_config.file_length": 30.0,
         "timing_config.beats_per_measure": 4,

@@ -1,19 +1,14 @@
 [project]
 name = "midimaker"
 version = "0.1.0"
-description = "A python library for automatically creating automatic music transcription (AMT) datasets."
+description = "MidiMaker is a piano automatic music transcription (AMT) dataset Generator."
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "audiomentations>=0.43.1",
-    "matplotlib>=3.11.1",
-    "mido>=1.3.3",
-    "pandas>=3.0.3",
     "pedalboard>=0.9.23",
     "pretty-midi>=0.2.11",
     "pydantic>=2.13.4",
     "pyyaml>=6.0.3",
     "soundfile>=0.13.1",
-    "torch>=2.12.1",
-    "torchaudio>=2.11.0",
 ]

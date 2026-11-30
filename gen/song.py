@@ -48,9 +48,10 @@ class Song():
         elif len(param) > 2: return Util.get_random_value_from_list(param)
         else: return Util.get_random_value_in_range(param)
 
-    def _determine_song_specific_range_parameter_value(self, param, param_name, unique_ranges=10, with_replacement=False, round=False):
+    def _determine_song_specific_range_parameter_value(self, param, param_name, with_replacement=False, round=False):
         locked_params = self.deliberate_params.get("locked_params")
         explore_params = self.deliberate_params.get("explore_params")
+        unique_ranges = self.deliberate_params.get("sub_ranges")
 
         if locked_params is not None and explore_params is not None:
             if param_name in locked_params.keys():

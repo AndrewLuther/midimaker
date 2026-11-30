@@ -28,8 +28,6 @@ pitch_melody_harmony:
   harmony_range: [30, 69]
   melody_range_subset: 38 # what size range to choose from the overall range
   harmony_range_subset: 14 # what size range to choose from the overall range
-  melody_note_subset: [0, 2, 4, 7, 9, 11]
-  harmony_note_subset: [0, 4, 7]
   chords_in_melody: false # only can disable if timing is quantized
   change_harmonies: true # only can enable if timing is in timing_measure mode
   harmony_measure_interval: 2 # the number of measures that the harmony will change after
