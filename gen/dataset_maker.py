@@ -25,7 +25,7 @@ class MidiMaker():
         self.dataset = Util.load_json_into_dict(Directories.DATASET_PARAMS)
 
     def create_dataset(self, output_path=Directories.DATASET_OUTPUT, random_seed=None):
-        self._copy_current_ruleset_into_backups(output_path)
+        self._copy_current_dataset_into_backups(output_path)
         Util.delete_files_in_dir(output_path)
 
         # set the seed for random events
@@ -40,22 +40,29 @@ class MidiMaker():
 
                 self._create_subset(midi_output_path, structure_subset_params, param_subset_params)
 
-        ruleset_creation_data = {
+        dataset_creation_data = {
             "random_seed": random_seed,
             "date_created": str(datetime.now()),
-            "ruleset_params": self.dataset,
+            "dataset_params": self.dataset,
             "git_commit_id": self.get_git_revision_short_hash()
         }
 
-        with open(os.path.join(output_path, "ruleset_creation_data.json"), "w") as f:
-            json.dump(ruleset_creation_data, f, indent=2)
+        with open(os.path.join(output_path, "dataset_creation_data.json"), "w") as f:
+            json.dump(dataset_creation_data, f, indent=2)
 
-    def _copy_current_ruleset_into_backups(self, output_path=Directories.DATASET_OUTPUT):
+    def _copy_current_dataset_into_backups(self, output_path=Directories.DATASET_OUTPUT):
 
-        timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-        destination = os.path.join(Directories.DATASET_BACKUPS, timestamp)
+        creation_data_path = os.path.join(output_path, "dataset_creation_data.json")
+        print(os.path.isfile(creation_data_path))
+        if os.path.isfile(creation_data_path):
+            with open(creation_data_path, "r") as f:
+                data = json.load(f)
+                timestamp = data["date_created"]
+                dt = datetime.strptime(timestamp, "%Y-%m-%d %H:%M:%S.%f")
+                formatted_timestamp = dt.strftime("%Y-%m-%d_%H-%M-%S")
+                destination = os.path.join(Directories.DATASET_BACKUPS, formatted_timestamp)
 
-        shutil.copytree(output_path, destination)
+                shutil.copytree(output_path, destination)
 
     # https://stackoverflow.com/questions/14989858/get-the-current-git-hash-in-a-python-script
     def get_git_revision_short_hash(self) -> str:
