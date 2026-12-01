@@ -1,6 +1,6 @@
 # _MidiMaker_ - A Piano AMT Dataset Generator
 
-_MidiMaker_ is a highly customizable piano AMT (automatic music transcription) dataset generator. For more information about the capabilities of MidiMaker, please consult my Master's Thesis: "Evaluating Robustness in State-of-the-Art Automatic Piano Music Transcription".
+_MidiMaker_ is a highly customizable piano AMT (automatic music transcription) dataset generator. For more information about the capabilities of MidiMaker, please consult my Master's Thesis: "Evaluating Robustness in State-of-the-Art Automatic Piano Music Transcription", which was completed at York University under the supervision of [Dr. Vassilios Tzerpos](https://bil.eecs.yorku.ca/vtzerpos/). 
 
 ## Setup
 
