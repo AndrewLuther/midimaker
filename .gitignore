@@ -3,6 +3,7 @@ data/output/
 data/soundfonts/
 test/noise
 test
+data/settings/dataset/dataset_store.json
 
 # Byte-compiled / optimized / DLL files
 __pycache__/

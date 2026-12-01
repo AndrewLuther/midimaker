@@ -1,6 +1,6 @@
 # _MidiMaker_ - A Piano AMT Dataset Generator
 
-_MidiMaker_ is a highly customizable piano AMT (automatic music transcription) dataset generator. For more information about the capabilities of MidiMaker, please consult my Master's Thesis: ["Evaluating Robustness in State-of-the-Art Automatic Piano Music Transcription"](https://bil.eecs.yorku.ca/publications/).
+_MidiMaker_ is a highly customizable piano AMT (automatic music transcription) dataset generator. For more information about the capabilities of MidiMaker, please consult my Master's Thesis: "Evaluating Robustness in State-of-the-Art Automatic Piano Music Transcription".
 
 ## Setup
 
@@ -153,11 +153,11 @@ uv run create_midi.py
 
 to generate the MIDI portion of the dataset. The output will be in [data/output/dataset](data/output/dataset), and will be directly influenced by the parameters/configuration files defined in step 1. 
 
+If you run this python script after already generating a dataset, the dataset currently stored in [data/output/dataset](data/output/dataset) will be automatically moved to the [dataset_backups](data/output/dataset_backups/) folder, inside of a folder with the date/time is was created. Then, your new dataset will replace the existing one in [data/output/dataset](data/output/dataset). This functionality exists to ensure you do not lose a dataset you have previously created by creating a new one.
+
 The output dataset will also have a file called `dataset_creation_data.json`, which was is generated for reproducibility. It includes the parameters used in the main dataset settings file, as well as the date that the dataset was created. Furthermore, this file includes a `random_seed` value, which is the random seed that was used to generate the dataset. If you would like to create a dataset with a particular seed, the random seed may be explictly set in the [`create_midi.py`](create_midi.py) file. Otherwise, MidiMaker, will choose it's own seed, which will be logged in the creation data file for reproducibility. This file also logs the git commit id, since future updates to MidiMaker code may affect dataset generation.
 
-For the _SMART_ dataset (created for the research in my Master's thesis), the random seed is `8207315251559384665`. Using this seed will generate the MIDI portion of the _SMART_ dataset, assuming you have left all dataset parameters at their default values. _SMART_ was generated using code from a very early version of MidiMaker, which was not yet optimized for ease of use (however, the core functionality has not changed). If you would like to recreate the _SMART_ dataset yourself instead of downloading it ([_SMART_ dataset](https://bil.eecs.yorku.ca/datasets/)), we recommend using the code from [Commit x](https://github.com/AndrewLuther/midimaker) instead of the commit listed in _SMART_'s `dataset_creation_data.json` file. The MIDI creation code has remained the same since the older commit, but many updates have been made since then for ease-of-use.
-
-Additionally, if you run this python script after already generating a dataset, the dataset currently stored in [data/output/dataset](data/output/dataset) will be automatically moved to the [dataset_backups](data/output/dataset_backups/) folder, inside of a folder with the date/time is was created. Then, your new dataset will replace the existing one in [data/output/dataset](data/output/dataset). This functionality exists to ensure you do not lose a dataset you have previously created by creating a new one.
+For the _SMART_ dataset (created for the research in my Master's thesis), the random seed is `8207315251559384665`. Using this seed will generate the MIDI portion of the _SMART_ dataset, assuming you have left all dataset parameters at their default values. _SMART_ was generated using code from a very early version of MidiMaker, which was not yet optimized for ease of use (however, the core functionality has not changed). If you would like to recreate the _SMART_ dataset yourself instead of downloading it ([_SMART_ dataset](https://bil.eecs.yorku.ca/datasets/)), we recommend using the code from [Commit 5185db8](https://github.com/AndrewLuther/midimaker/commit/5185db844d3ad8046d56ad09d3b6c4ba629e2b0c) instead of the commit listed in _SMART_'s `dataset_creation_data.json` file. The MIDI creation code has remained the same since the older commit, but many updates have been made since then for ease-of-use.
 
 ### 3. Synthesize the initial Audio portion of the dataset (the Dry and VST subsets)
 
@@ -187,7 +187,7 @@ After running this command, you should have a completed AMT dataset which may ha
 
 ## Contact
 
-If you have any further questions about _MidiMaker_, you may consult my Master's thesis, ["Evaluating Robustness in State-of-the-Art Automatic Piano Music Transcription"](https://bil.eecs.yorku.ca/publications/) (specifically, Chapter 4), which provides context about my research and the development of this project.
+If you have any further questions about _MidiMaker_, you may consult my Master's thesis, "Evaluating Robustness in State-of-the-Art Automatic Piano Music Transcription" (specifically, Chapter 4), which provides context about my research and the development of this project.
 
 If you notice any problems with _MidiMaker_, or would like to contribute, feel free to contact me at andrewgluther (at) gmail.com and/or create a github issue.
 
